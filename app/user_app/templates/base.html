@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}IQUP — интеллектуалды сайыс{% endblock %}</title>
+  <meta name="description" content="IQUP — студенттерге арналған интеллектуалды сайыс: 5 кезең, таймер, жеке деңгей және университеттер рейтингі.">
+  <meta name="theme-color" content="#0B4FA0">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/onest-cyrillic-800-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/iqup.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% set ep = request.endpoint or '' %}
+<header class="site-header">
+  <div class="container header-bar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="IQUP басты бет">
+      <img src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP логотипі" width="79" height="42">
+      <span>Интеллектуалды<br>сайыс</span>
+    </a>
+    <details class="menu-toggle"><summary aria-label="Мәзір"><span class="bars"></span></summary></details>
+    <nav class="nav" aria-label="Негізгі навигация">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">Басты</a>
+      <a href="{{ url_for('play') }}" class="{{ 'active' if ep in ('play','game_page','game_result') }}">Ойын</a>
+      <a href="{{ url_for('rating') }}" class="{{ 'active' if ep == 'rating' }}">Рейтинг</a>
+      <a href="{{ url_for('events') }}" class="{{ 'active' if ep in ('events','event_detail') }}">Сайыстар</a>
+      <a href="{{ url_for('rules') }}" class="{{ 'active' if ep == 'rules' }}">Ережелер</a>
+      {% if current_user %}
+        <a href="{{ url_for('appeals') }}" class="{{ 'active' if ep == 'appeals' }}">Апелляция</a>
+      {% endif %}
+      <a href="{{ url_for('contacts') }}" class="{{ 'active' if ep == 'contacts' }}">Байланыс</a>
+      {% if current_user %}
+        {% set lv = level_info(current_user.rating) %}
+        <a class="user-chip" href="{{ url_for('profile') }}" title="Профиль">{{ current_user.full_name.split(' ')[0] }} <span class="lvl">{{ lv.number }} · {{ current_user.rating }}</span></a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="{{ 'active' if ep == 'login' }}">Кіру</a>
+        <a class="btn btn-yellow btn-sm" href="{{ url_for('register') }}">Тіркелу</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes" role="status">
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+{% block footer %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="cols">
+      <div>
+        <img src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="150" height="80">
+        <p>IQUP — студенттерге арналған интеллектуалды сайыс. Білім, логика және командалық рух бір алаңда.</p>
+      </div>
+      <div>
+        <h4>Платформа</h4>
+        <ul>
+          <li><a href="{{ url_for('play') }}">Ойынды бастау</a></li>
+          <li><a href="{{ url_for('rating') }}">Университеттер рейтингі</a></li>
+          <li><a href="{{ url_for('events') }}">Сайыстар</a></li>
+          <li><a href="{{ url_for('survey') }}">Сауалнама</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Байланыс</h4>
+        <ul>
+          <li><a href="{{ url_for('contacts') }}">Өткізу орны</a></li>
+          <li><a href="{{ github_url }}" rel="noopener" target="_blank">GitHub репозиторийі</a></li>
+          <li><a href="{{ url_for('rules') }}">Ережелер</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© IQUP · Астана</span>
+      <span class="read-src {{ 'fallback' if read_source != 'standby' }}" title="Оқу көзі"><i></i> Деректер оқылды: {{ read_source }} · {{ instance_name }}</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

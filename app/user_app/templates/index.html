@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <video class="hero-video" autoplay muted loop playsinline preload="auto"
+         poster="{{ url_for('static', filename='media/promo-poster.jpg') }}" aria-hidden="true">
+    <source src="{{ url_for('static', filename='media/promo.mp4') }}" type="video/mp4">
+  </video>
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <img class="hero-logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="380" height="202">
+    <h1>Интеллектуалды сайыс — <em>енді онлайн</em></h1>
+    <p class="lead">5 кезең, таймер, бәс тігу және апелляция. Ойнаңыз, деңгейіңізді көтеріңіз және университетіңізді рейтингтің шыңына шығарыңыз.</p>
+    <div class="cta">
+      {% if current_user %}
+        <a class="btn btn-yellow btn-lg" href="{{ url_for('play') }}">Ойынды бастау</a>
+        <a class="btn btn-white-outline btn-lg" href="{{ url_for('profile') }}">Менің деңгейім</a>
+      {% else %}
+        <a class="btn btn-yellow btn-lg" href="{{ url_for('register') }}">Тіркеліп, ойнау</a>
+        <a class="btn btn-white-outline btn-lg" href="{{ url_for('rules') }}">Ережелермен танысу</a>
+      {% endif %}
+    </div>
+    <div class="hero-badges">
+      <span><b>30 с</b> тест сұрағы</span>
+      <span><b>60 с</b> ашық сұрақ</span>
+      <span><b>90 с</b> соңғы кезең</span>
+      <span><b>7</b> университет</span>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="stats">
+    <div class="stat"><b>{{ stats.users }}</b><span>қатысушы</span></div>
+    <div class="stat"><b>{{ stats.games }}</b><span>ойналған ойын</span></div>
+    <div class="stat"><b>{{ stats.questions }}</b><span>сұрақ базада</span></div>
+    <div class="stat"><b>{{ stats.universities }}</b><span>университет</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Quiz туралы</span><h2 class="mt-1">5 кезең — 5 түрлі сынақ</h2></div>
+      <p class="muted">Оффлайн сайыстың форматы толық сақталған: жеңіл тесттен бастап бәс тігілетін «Рас» кезеңіне дейін.</p>
+    </div>
+    <div class="grid grid-5">
+      {% for s in stages %}
+      <article class="stage-card {{ 'final' if s.kind == 'final' }}">
+        <div class="stage-num">{{ s.stage }}</div>
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.tagline }}</p>
+        <div class="stage-meta">
+          <span class="chip">{{ s.question_count }} сұрақ</span>
+          <span class="chip">{{ s.time_limit }} с</span>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="ornament-divider" aria-hidden="true"></div>
+
+<section class="section bg-white">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Университеттер рейтингі</span><h2 class="mt-1">Кім алда?</h2></div>
+      <a class="btn btn-outline" href="{{ url_for('rating') }}">Толық рейтинг →</a>
+    </div>
+    {% if top and top[0].rating_points > 0 %}
+    <div class="podium">
+      {% for u in top %}
+      <div class="podium-item {{ 'p1' if loop.index == 1 }}">
+        <span class="place">{{ loop.index }}</span>
+        <div class="name">{{ u.short_name }}</div>
+        <b>{{ u.rating_points }}</b>
+        <span class="muted small">рейтинг ұпайы · {{ u.students }} студент</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">Рейтинг әлі қалыптасқан жоқ. Тіркеліп, университетіңізді таңдаңыз — алғашқы ұпайларды сіз әкелесіз!</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Қалай ойнаймыз</span>
+      <h2 class="mt-1">Тіркел. Ойна. Деңгейіңді көтер.</h2>
+      <div class="grid mt-3">
+        <div class="card-flat"><h3>1. Тіркелу</h3><p class="muted mb-0">Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз, әкімші растағаннан кейін ұпайыңыз сол университетке қосылады.</p></div>
+        <div class="card-flat"><h3>2. Ойын</h3><p class="muted mb-0">Деңгейді таңдап, 5 кезеңнен өтесіз. Әр сұрақтың өз таймері бар, уақыт біткенде жауап автоматты түрде жіберіледі.</p></div>
+        <div class="card-flat"><h3>3. Деңгей мен апелляция</h3><p class="muted mb-0">Жақсы нәтиже деңгейді көтереді, әлсізі — түсіреді. Жауапқа келіспесеңіз, 7 күн ішінде апелляция бересіз.</p></div>
+      </div>
+    </div>
+    <div class="gallery gallery-2">
+      <figure class="g-wide g-tall"><img src="{{ url_for('static', filename='img/gallery/iqup-1.jpg') }}" alt="IQUP сайысының қатысушылары жүлделерімен" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-4.jpg') }}" alt="Жауапты күтіп толқып отырған команда" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-6.jpg') }}" alt="Жеңімпаздар кубокпен" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-blue">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Сайыс сәттері</span><h2 class="mt-1">Оффлайн атмосфера</h2></div>
+      <a class="btn btn-yellow" href="{{ url_for('events') }}">Сайыстар каталогы</a>
+    </div>
+    <div class="gallery">
+      <figure class="g-wide g-tall"><img src="{{ url_for('static', filename='img/gallery/iqup-2.jpg') }}" alt="Сайыс залы, домбырашылар ансамблі" loading="lazy"></figure>
+      <figure class="g-wide"><img src="{{ url_for('static', filename='img/gallery/iqup-3.jpg') }}" alt="Жауапты талқылап отырған команда" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-5.jpg') }}" alt="Дұрыс жауапқа қуанған қатысушылар" loading="lazy"></figure>
+      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-7.jpg') }}" alt="Сұрақты мұқият тыңдап отырған студенттер" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+{% endblock %}

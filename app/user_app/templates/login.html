@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Кіру — IQUP{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="hero-rosette" aria-hidden="true"></div>
+    <img class="logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="240" height="128">
+    <blockquote>«Білім — таусылмас қазына». Бүгін қай деңгейге көтерілесіз?</blockquote>
+    <ul>
+      <li>5 кезеңдік онлайн ойын және таймер</li>
+      <li>Жеке деңгей мен рейтинг</li>
+      <li>Университеттер арасындағы бәсеке</li>
+    </ul>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-card">
+      <span class="eyebrow">Қош келдіңіз</span>
+      <h1 class="mt-1">Жүйеге кіру</h1>
+      <p class="muted">Аккаунтыңыз жоқ па? <a href="{{ url_for('register') }}">Тіркеліңіз</a></p>
+      <form class="form mt-3" method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required value="{{ request.form.email or '' }}">
+        </div>
+        <div class="field">
+          <label for="password">Құпиясөз <span class="req">*</span></label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-blue btn-lg btn-block" type="submit">Кіру</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

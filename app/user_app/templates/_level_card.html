@@ -1,0 +1,9 @@
+<div class="level-card">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="lv">Деңгей {{ level.number }} / {{ level.total }}</div>
+  <h2>{{ level.name }}</h2>
+  <div class="rating">{{ level.rating }} <span class="small">ұпай</span></div>
+  <progress class="bar-progress yellow" value="{{ level.progress }}" max="100">{{ level.progress }}%</progress>
+  <p class="small mt-1 mb-0">{% if level.next_name %}Келесі деңгей «{{ level.next_name }}» — тағы {{ level.to_next }} ұпай{% else %}Ең жоғары деңгейдесіз!{% endif %}</p>
+  <div class="level-steps">{% for i in range(level.total) %}<i class="{{ 'on' if i < level.number }}"></i>{% endfor %}</div>
+</div>

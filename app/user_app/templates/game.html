@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Ойын жүріп жатыр — IQUP{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="game-shell" id="game" data-game-id="{{ game.id }}"
+         data-state-url="{{ url_for('api_state', game_id=game.id) }}"
+         data-answer-url="{{ url_for('api_answer', game_id=game.id) }}"
+         data-ack-url="{{ url_for('api_ack', game_id=game.id) }}">
+  <div class="container">
+    <div class="game-top">
+      <div class="stage-track" id="stageTrack" aria-label="Кезеңдер">{% for t in track %}<span data-stage="{{ t.stage }}">{{ loop.index }}. {{ t.name }}</span>{% endfor %}</div>
+      <form method="post" action="{{ url_for('game_finish', game_id=game.id) }}" id="finishForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-white-outline btn-sm" type="submit">Ойынды аяқтау</button>
+      </form>
+    </div>
+
+    <div id="view" aria-live="polite">
+      <div class="intro-card"><p>Жүктелуде…</p></div>
+    </div>
+  </div>
+
+  <template id="tplIntro">
+    <div class="intro-card">
+      <span class="eyebrow" data-f="eyebrow"></span>
+      <div class="stage-big" data-f="name"></div>
+      <p class="rules" data-f="rules"></p>
+      <div class="intro-stats">
+        <div><b data-f="count"></b>сұрақ</div>
+        <div><b data-f="time"></b>секунд</div>
+      </div>
+      <button class="btn btn-yellow btn-lg" data-action="start">Кезеңді бастау</button>
+      <p class="small mt-2">Таймер батырманы басқанда басталады</p>
+    </div>
+  </template>
+
+  <template id="tplQuestion">
+    <div class="game-card">
+      <div class="q-meta">
+        <div>
+          <span class="chip" data-f="stage"></span>
+          <span class="chip chip-yellow" data-f="pos"></span>
+        </div>
+        <div class="timer" data-f="timer">
+          <svg viewBox="0 0 86 86" aria-hidden="true"><circle class="track" cx="43" cy="43" r="37"/><circle class="prog" cx="43" cy="43" r="37"/></svg>
+          <div class="t" data-f="seconds"></div>
+        </div>
+      </div>
+      <img class="q-image hidden" data-f="image" alt="Сұраққа қатысты сурет">
+      <audio class="q-audio hidden" data-f="audio" controls preload="auto"></audio>
+      <div class="q-text" data-f="text"></div>
+      <div class="options" data-f="options"></div>
+      <form class="answer-row hidden" data-f="openForm" autocomplete="off">
+        <label class="sr-only" for="answerInput">Жауабыңыз</label>
+        <input class="input" id="answerInput" name="answer" maxlength="300" placeholder="Жауабыңызды жазыңыз…">
+        <button class="btn btn-blue btn-lg" type="submit">Жіберу</button>
+      </form>
+      <label class="bet-toggle hidden" data-f="bet"><input type="checkbox" name="bet"> «+» Бәс тігемін: дұрыс болса +2, қате болса −1</label>
+    </div>
+  </template>
+
+  <template id="tplSummary">
+    <div class="game-card">
+      <span class="eyebrow" data-f="eyebrow"></span>
+      <h2 class="mt-1" data-f="title"></h2>
+      <p class="muted" data-f="sub"></p>
+      <div class="summary-list" data-f="list"></div>
+      <button class="btn btn-yellow btn-lg" data-action="next"></button>
+    </div>
+  </template>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/game.js') }}" defer></script>{% endblock %}

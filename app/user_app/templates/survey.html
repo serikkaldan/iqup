@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Сауалнама — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Сауалнама</span>
+    <h1>Сайыс ұнады ма?</h1>
+    <p>Пікіріңіз келесі сайысты жақсартуға көмектеседі.</p>
+  </div>
+</section>
+<div class="narrow page-body">
+  <form class="card form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="event_id">Сайыс <span class="req">*</span></label>
+      <select class="input" id="event_id" name="event_id" required>
+        <option value="">— Таңдаңыз —</option>
+        {% for e in events %}<option value="{{ e.id }}" {{ 'selected' if selected == e.id }}>{{ e.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <fieldset class="field">
+      <legend><b>Бағаңыз</b> <span class="req">*</span></legend>
+      <div class="stars">
+        {% for i in range(5, 0, -1) %}<input type="radio" id="s{{ i }}" name="rating" value="{{ i }}" {{ 'required' if i == 5 }}><label for="s{{ i }}" title="{{ i }}">★</label>{% endfor %}
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="intent">Ниетіңіз <span class="req">*</span></label>
+      <select class="input" id="intent" name="intent" required>
+        <option value="">— Таңдаңыз —</option>
+        {% for i in intents %}<option>{{ i }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="comment">Пікір</label>
+      <textarea class="input" id="comment" name="comment" maxlength="2000" placeholder="Не ұнады, нені жақсартуға болады?"></textarea>
+    </div>
+    <button class="btn btn-yellow btn-lg" type="submit">Жіберу</button>
+  </form>
+</div>
+{% endblock %}

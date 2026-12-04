@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Сайыстар — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Каталог</span>
+    <h1>IQUP сайыстары</h1>
+    <p>Өткен және жоспарланған оффлайн сайыстар мен онлайн форматтар.</p>
+  </div>
+</section>
+<div class="container page-body">
+  {% if events %}
+  <div class="grid grid-2">
+    {% for e in events %}
+    <a class="event-card" href="{{ url_for('event_detail', slug=e.slug) }}">
+      {% if e.image_url %}<img src="{{ e.image_url }}" alt="{{ e.title }}" loading="lazy">{% endif %}
+      <div class="body">
+        <div class="stage-meta"><span class="chip">{{ e.format }}</span>{% if e.event_date %}<span class="chip chip-yellow">{{ e.event_date|date }}</span>{% endif %}</div>
+        <h3 class="mb-0">{{ e.title }}</h3>
+        <p>{{ e.summary }}</p>
+        <span class="more">Толығырақ →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">Сайыстар әлі жарияланбаған.</div>{% endif %}
+</div>
+{% endblock %}

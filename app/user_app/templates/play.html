@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Ойын — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Онлайн ойын</span>
+    <h1>Дайынсыз ба?</h1>
+    <p>5 кезең, әр сұраққа жеке таймер. Тест — 30 секунд, ашық сұрақ — 1 минут, соңғы кезең — 1,5 минут.</p>
+  </div>
+</section>
+<div class="container page-body">
+  <div class="split">
+    <div>
+      {% if active %}
+      <div class="alert warn mb-3">Сізде аяқталмаған ойын бар ({{ active.started_at|dt }}). Жалғастырыңыз немесе аяқтаңыз.</div>
+      <div class="answer-row">
+        <a class="btn btn-yellow btn-lg" href="{{ url_for('game_page', game_id=active.id) }}">Ойынды жалғастыру</a>
+        <form method="post" action="{{ url_for('game_finish', game_id=active.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline btn-lg" type="submit">Аяқтап, нәтижені көру</button>
+        </form>
+      </div>
+      {% else %}
+      <form method="post" action="{{ url_for('play_start') }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2>Ойын деңгейін таңдаңыз</h2>
+        <p class="muted">Деңгей сұрақтардың күрделілігін және рейтингтің қаншалықты өзгеретінін анықтайды. 40%-дан жоғары нәтиже рейтингті көтереді, төмені — түсіреді.</p>
+        <div class="radio-cards">
+          {% for k, d in difficulties.items() %}
+          <div class="radio-card">
+            <input type="radio" id="d{{ k }}" name="difficulty" value="{{ k }}" {{ 'checked' if k == 2 }}>
+            <label for="d{{ k }}"><b>{{ d.name }}</b><span>{{ d.hint }} · ×{{ d.mult }}</span></label>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-yellow btn-lg" type="submit">Ойынды бастау →</button>
+      </form>
+      {% endif %}
+      <h3 class="mt-4">Кезеңдер</h3>
+      <div class="grid mt-2">
+        {% for s in stages %}
+        <div class="card-flat">
+          <div class="answer-row">
+            <div class="stage-num">{{ s.stage }}</div>
+            <div>
+              <h3 class="mb-0">{{ s.name }}</h3>
+              <p class="muted small mb-0">{{ s.rules }}</p>
+              <div class="stage-meta mt-1"><span class="chip">{{ s.question_count }} сұрақ</span><span class="chip chip-yellow">{{ s.time_limit }} секунд</span></div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <aside>
+      {% include "_level_card.html" %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

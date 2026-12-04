@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Нәтиже — IQUP{% endblock %}
+{% block content %}
+{% set pct = ((game.score if game.score > 0 else 0) * 100 / game.max_score)|round|int if game.max_score else 0 %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container result-hero">
+    <div class="score-ring" data-p="{{ pct }}"><span>{{ game.score }}<small>/ {{ game.max_score }} ұпай</small></span></div>
+    <div>
+      <span class="eyebrow">Ойын №{{ game.id }} · {{ DIFFICULTIES[game.difficulty].name }} деңгей</span>
+      <h1>{% if pct >= 80 %}Керемет нәтиже!{% elif pct >= 40 %}Жақсы ойын!{% else %}Келесі жолы міндетті түрде!{% endif %}</h1>
+      <p>{{ game.correct_count }} / {{ game.total_count }} дұрыс жауап · {{ pct }}% ·
+        Рейтинг: <span class="delta {{ 'up' if game.rating_delta >= 0 else 'down' }}">{{ '+' if game.rating_delta >= 0 }}{{ game.rating_delta }}</span></p>
+      <p>{% if level.number > before.number %}Құттықтаймыз! Жаңа деңгей: <b>{{ level.name }}</b>.{% elif level.number < before.number %}Деңгей төмендеді: <b>{{ level.name }}</b>. Қайта көтерілуге болады!{% else %}Қазіргі деңгей: <b>{{ level.name }}</b> ({{ level.rating }} ұпай).{% endif %}</p>
+      <div class="cta answer-row mt-2">
+        <a class="btn btn-yellow" href="{{ url_for('play') }}">Тағы ойнау</a>
+        <a class="btn btn-white-outline" href="{{ url_for('rating') }}">Рейтинг</a>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="container page-body">
+  {% for stage_no, items in grouped.items() %}
+  {% set st = stages[stage_no] %}
+  <h2 class="{{ 'mt-4' if not loop.first }}">{{ stage_no }}. {{ st.name }} <span class="chip">{{ items|sum(attribute='points') }} ұпай</span></h2>
+  <div class="summary-list">
+    {% for a in items %}
+    <div class="summary-item {{ 'ok' if a.is_correct else 'bad' }}" id="a{{ a.id }}">
+      <div class="n">{{ a.position }}</div>
+      <div>
+        <div class="q">{{ a.q_text }}</div>
+        <div class="a">Дұрыс жауап: <b>{{ a.q_answer.split('|')[0] }}</b> · Сіздің жауап: {{ a.answer_text or ('уақыт бітті' if a.timed_out else '—') }}{% if a.bet %} (+бәс){% endif %}</div>
+        {% if a.appeal_status %}
+          <div class="mt-1"><span class="status {{ a.appeal_status }}">Апелляция: {{ {'pending':'қаралуда','accepted':'қабылданды','rejected':'қабылданбады'}[a.appeal_status] }}</span>
+          {% if a.admin_comment %}<span class="small muted">— {{ a.admin_comment }}</span>{% endif %}</div>
+        {% elif not a.is_correct and can_appeal %}
+          <details class="appeal">
+            <summary>Келіспеймін — апелляция беру</summary>
+            <form method="post" action="{{ url_for('appeal_new') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="answer_id" value="{{ a.id }}">
+              <label class="sr-only" for="r{{ a.id }}">Себебі</label>
+              <textarea class="input" id="r{{ a.id }}" name="reason" required minlength="10" maxlength="1000" placeholder="Неге жауабыңызды дұрыс деп санайсыз? Дереккөз көрсетсеңіз, жақсы."></textarea>
+              <button class="btn btn-blue btn-sm" type="submit">Апелляция жіберу</button>
+            </form>
+          </details>
+        {% endif %}
+      </div>
+      <div class="pts {{ 'neg' if a.points < 0 }}">{{ '+' if a.points > 0 }}{{ a.points }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

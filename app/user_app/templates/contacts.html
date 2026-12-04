@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Байланыс — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Байланыс</span>
+    <h1>Бізді қайдан табуға болады</h1>
+    <p>Оффлайн сайыстар өтетін орындар, байланыс деректері және жобаның бастапқы коды.</p>
+  </div>
+</section>
+<div class="container page-body">
+  {% for v in venues %}
+  {% set lat = v.latitude|float %}{% set lon = v.longitude|float %}
+  <div class="split {{ 'mt-4' if not loop.first }}">
+    <iframe class="map-frame" title="Карта: {{ v.name }}" loading="lazy" referrerpolicy="no-referrer"
+      src="https://www.openstreetmap.org/export/embed.html?bbox={{ '%.5f'|format(lon - 0.006) }}%2C{{ '%.5f'|format(lat - 0.003) }}%2C{{ '%.5f'|format(lon + 0.006) }}%2C{{ '%.5f'|format(lat + 0.003) }}&amp;layer=mapnik&amp;marker={{ v.latitude }}%2C{{ v.longitude }}"></iframe>
+    <div class="card card-ornament">
+      <h3>{{ v.name }}</h3>
+      <ul class="facts">
+        <li><b>Мекенжай</b><span>{{ v.address }}</span></li>
+        {% if v.phone %}<li><b>Телефон</b><span><a href="tel:{{ v.phone }}">{{ v.phone }}</a></span></li>{% endif %}
+        {% if v.email %}<li><b>Email</b><span><a href="mailto:{{ v.email }}">{{ v.email }}</a></span></li>{% endif %}
+        <li><b>Координаттар</b><span>{{ v.latitude }}, {{ v.longitude }} (шамамен)</span></li>
+      </ul>
+      <a class="btn btn-outline btn-sm mt-2" rel="noopener" target="_blank" href="https://www.openstreetmap.org/?mlat={{ v.latitude }}&amp;mlon={{ v.longitude }}#map=17/{{ v.latitude }}/{{ v.longitude }}">Картада ашу</a>
+    </div>
+  </div>
+  {% else %}<div class="empty">Өткізу орындары әлі қосылмаған.</div>{% endfor %}
+
+  <div class="card mt-4">
+    <div class="section-head mb-0">
+      <div><h3>Жобаның бастапқы коды</h3><p class="muted mb-0">Docker Compose, Nginx, PostgreSQL primary/standby және екі Flask сервері.</p></div>
+      <a class="btn btn-blue" href="{{ github_url }}" rel="noopener" target="_blank">GitHub репозиторийі →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Апелляция — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Апелляция</span>
+    <h1>Жауапқа келіспейсіз бе?</h1>
+    <p>Ойын нәтижесі бетінде қате деп есептелген сұрақтың жанындағы «апелляция беру» батырмасын басыңыз. Мерзімі — ойын аяқталғаннан кейін {{ window }} күн.</p>
+  </div>
+</section>
+<div class="container page-body">
+  <div class="grid grid-2">
+    <div>
+      <h2>Менің апелляцияларым</h2>
+      {% if items %}
+      <div class="summary-list">
+        {% for a in items %}
+        <div class="summary-item {{ 'ok' if a.status == 'accepted' else ('bad' if a.status == 'rejected' else '') }}">
+          <div class="n">{{ a.stage }}</div>
+          <div>
+            <div class="q">{{ a.q_text }}</div>
+            <div class="a">Сіздің жауап: {{ a.answer_text or '—' }} · Дұрыс жауап: <b>{{ a.q_answer.split('|')[0] }}</b></div>
+            <div class="a">Себеп: {{ a.reason }}</div>
+            {% if a.admin_comment %}<div class="a">Әкімші: {{ a.admin_comment }}</div>{% endif %}
+          </div>
+          <span class="status {{ a.status }}">{{ {'pending':'қаралуда','accepted':'қабылданды','rejected':'қабылданбады'}[a.status] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty">Апелляция берілмеген.</div>{% endif %}
+    </div>
+    <div>
+      <h2>Соңғы ойындар</h2>
+      {% if recent %}
+      <div class="grid">
+        {% for g in recent %}
+        <a class="card-flat" href="{{ url_for('game_result', game_id=g.id) }}"><b>Ойын №{{ g.id }}</b> · {{ g.finished_at|dt }} · {{ g.score }}/{{ g.max_score }} ұпай <span class="more">→ апелляция беру</span></a>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty">Соңғы {{ window }} күнде аяқталған ойын жоқ.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

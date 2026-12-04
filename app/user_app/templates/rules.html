@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ережелер — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <span class="eyebrow">Ережелер</span>
+    <h1>Сайыс қалай өтеді</h1>
+    <p>Онлайн ойын оффлайн IQUP сайысының форматын сақтайды: 5 кезең, әр сұраққа уақыт шектеуі, соңғы кезеңде бәс тігу.</p>
+  </div>
+</section>
+<div class="container page-body">
+  <div class="grid">
+    {% for s in stages %}
+    <div class="card card-ornament">
+      <div class="answer-row">
+        <div class="stage-num">{{ s.stage }}</div>
+        <div>
+          <h3>{{ s.name }}</h3>
+          <p class="mb-0">{{ s.rules }}</p>
+          <div class="stage-meta mt-1"><span class="chip">{{ s.question_count }} сұрақ</span><span class="chip chip-yellow">әр сұраққа {{ s.time_limit }} секунд</span><span class="chip chip-muted">{{ {'test':'3 нұсқалы тест','open':'ашық жауап','final':'ашық жауап + бәс'}[s.kind] }}</span></div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-2 mt-4">
+    <div class="card">
+      <h3>Деңгейлер</h3>
+      <p class="muted">Рейтинг әр ойыннан кейін өзгереді: нәтиже 40%-дан жоғары болса өседі, төмен болса азаяды. Ойын деңгейі (жеңіл / орташа / күрделі) өзгеріс көлемін ×0,6 / ×1 / ×1,5 есе өзгертеді.</p>
+      <ul class="facts">{% for min, name in levels %}<li><b>{{ loop.index }}. {{ name }}</b><span>{{ min }}+ ұпай</span></li>{% endfor %}</ul>
+    </div>
+    <div class="card">
+      <h3>Апелляция</h3>
+      <p>Жауабыңыз дұрыс деп санасаңыз, ойын аяқталғаннан кейін 7 күн ішінде әр сұрақ бойынша апелляция бере аласыз. Әкімші апелляцияны қабылдаса, ұпай мен рейтинг автоматты түрде қайта есептеледі.</p>
+      <h3 class="mt-3">Жауапты тексеру</h3>
+      <p class="mb-0">Ашық жауаптарда бас/кіші әріп, тыныс белгілері, қазақ әріптерінің орнына орыс әріптері (қ→к, ү→у) және ұсақ емле қателері ескерілмейді. Бір сұрақтың бірнеше дұрыс баламасы болуы мүмкін.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

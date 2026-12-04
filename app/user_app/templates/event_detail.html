@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.title }} — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="container">
+    <a class="eyebrow" href="{{ url_for('events') }}">← Сайыстар</a>
+    <h1 class="mt-1">{{ ev.title }}</h1>
+    <p>{{ ev.summary }}</p>
+  </div>
+</section>
+<div class="container page-body">
+  <div class="split">
+    <div class="prose">
+      {% if ev.image_url %}<img class="event-hero-img mb-3" src="{{ ev.image_url }}" alt="{{ ev.title }}">{% endif %}
+      {% for para in ev.description.split('\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}
+    </div>
+    <aside class="card card-ornament">
+      <h3>Сайыс туралы</h3>
+      <ul class="facts">
+        <li><b>Кімге арналған</b><span>{{ ev.audience }}</span></li>
+        <li><b>Формат</b><span>{{ ev.format }}</span></li>
+        {% if ev.prize %}<li><b>Жүлде</b><span>{{ ev.prize }}</span></li>{% endif %}
+        {% if ev.event_date %}<li><b>Күні</b><span>{{ ev.event_date|date }}</span></li>{% endif %}
+        {% if ev.location %}<li><b>Орны</b><span>{{ ev.location }}</span></li>{% endif %}
+      </ul>
+      <h4 class="mt-3">Кеңес алу</h4>
+      <p class="muted small">Қатысу, команда тіркеу немесе серіктестік бойынша <a href="{{ url_for('contacts') }}">байланыс бетіне</a> жазыңыз{% if venue and venue.email %} немесе <a href="mailto:{{ venue.email }}">{{ venue.email }}</a> поштасына хат жіберіңіз{% endif %}.</p>
+      <div class="answer-row mt-2">
+        <a class="btn btn-yellow" href="{{ url_for('play') }}">Онлайн ойнау</a>
+        <a class="btn btn-outline" href="{{ url_for('survey', event=ev.id) }}">Пікір қалдыру</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

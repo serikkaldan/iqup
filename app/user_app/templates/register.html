@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Тіркелу — IQUP{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="hero-rosette" aria-hidden="true"></div>
+    <img class="logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="240" height="128">
+    <blockquote>Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз — ұпайыңыз оның рейтингіне қосылады.</blockquote>
+    <ul>
+      <li>Университетке қосылу өтінімін әкімші растайды</li>
+      <li>Өтінім қаралып жатқанда да ойнай бересіз</li>
+      <li>Университетті кейін профильден өзгертуге болады</li>
+    </ul>
+  </aside>
+  <div class="auth-main">
+    <div class="auth-card">
+      <span class="eyebrow">Жаңа қатысушы</span>
+      <h1 class="mt-1">Тіркелу</h1>
+      <p class="muted">Аккаунтыңыз бар ма? <a href="{{ url_for('login') }}">Кіріңіз</a></p>
+      <form class="form mt-3" method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="full_name">Аты-жөні <span class="req">*</span></label>
+          <input class="input" id="full_name" name="full_name" autocomplete="name" required maxlength="120" value="{{ form.full_name or '' }}">
+        </div>
+        <div class="field">
+          <label for="email">Email <span class="req">*</span></label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required value="{{ form.email or '' }}">
+        </div>
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="password">Құпиясөз <span class="req">*</span></label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+          </div>
+          <div class="field">
+            <label for="password2">Қайталаңыз <span class="req">*</span></label>
+            <input class="input" id="password2" name="password2" type="password" autocomplete="new-password" required minlength="8">
+          </div>
+        </div>
+        <span class="hint muted small">Кемінде 8 таңба, әріп пен сан.</span>
+        <div class="field">
+          <label for="university_id">Университет</label>
+          <select class="input" id="university_id" name="university_id">
+            <option value="">— Кейін таңдаймын —</option>
+            {% for u in universities %}
+            <option value="{{ u.id }}" {{ 'selected' if form.university_id == u.id|string }}>{{ u.short_name }} — {{ u.full_name }}</option>
+            {% endfor %}
+          </select>
+          <span class="hint">Өтінімді әкімші растайды.</span>
+        </div>
+        <div class="field">
+          <label for="student_note">Факультет / топ (міндетті емес)</label>
+          <input class="input" id="student_note" name="student_note" maxlength="200" value="{{ form.student_note or '' }}" placeholder="Мысалы: Тарих факультеті, 2 курс">
+        </div>
+        <button class="btn btn-yellow btn-lg btn-block" type="submit">Тіркелу</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
