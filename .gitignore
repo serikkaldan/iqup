@@ -1,6 +1,10 @@
 .env
 nginx/certs/*.key
+nginx/certs/*.crt
+!nginx/certs/.gitkeep
+/media/
 __pycache__/
 *.pyc
 .DS_Store
-nginx/certs/
+*.sql.gz
+*.dump
