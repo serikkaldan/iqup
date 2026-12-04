@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ uni.short_name }}{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('universities') }}">Университеттер</a> / схема <code>{{ schema }}</code></div><h1>{{ uni.short_name }} — {{ uni.full_name }}</h1></div>
+  <a class="btn btn-outline" href="{{ url_for('university_export', code=uni.code) }}">CSV экспорт</a></div>
+{% if rank %}<div class="kpis">
+  <div class="kpi"><b>{{ rank.students }}</b><span>расталған студент</span></div>
+  <div class="kpi"><b>{{ rank.rating_points }}</b><span>рейтинг ұпайы</span></div>
+  <div class="kpi"><b>{{ rank.avg_rating }}</b><span>орташа рейтинг</span></div>
+  <div class="kpi"><b>{{ rank.games }}</b><span>ойын</span></div>
+  <div class="kpi"><b>{{ rank.accuracy }}%</b><span>дәлдік</span></div>
+</div>{% endif %}
+<div class="grid grid-2">
+  <div><h3>{{ schema }}.students</h3>
+  {% if students %}<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Студент</th><th class="num">Рейтинг</th></tr></thead><tbody>
+  {% for s in students %}<tr><td>{{ loop.index }}</td><td>{{ s.full_name }}<div class="small muted">{{ s.email }}</div></td><td class="num"><b>{{ s.rating }}</b></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty">Расталған студент жоқ.</div>{% endif %}</div>
+  <div><h3>{{ schema }}.requests</h3>
+  {% if reqs %}<div class="table-wrap"><table class="table"><thead><tr><th>Студент</th><th>Күйі</th><th>Күні</th></tr></thead><tbody>
+  {% for r in reqs %}<tr><td>{{ r.full_name }}</td><td><span class="status {{ r.status }}">{{ r.status }}</span></td><td class="small">{{ r.created_at|dt }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty">Өтінім жоқ.</div>{% endif %}</div>
+</div>
+<h3 class="mt-4">{{ schema }}.results</h3>
+{% if results %}<div class="table-wrap"><table class="table"><thead><tr><th>Ойын</th><th>Студент</th><th class="num">Ұпай</th><th class="num">Дұрыс</th><th class="num">Рейтинг</th><th>Уақыты</th></tr></thead><tbody>
+{% for g in results %}<tr><td>№{{ g.game_id }}</td><td>{{ g.full_name }}</td><td class="num">{{ g.score }}/{{ g.max_score }}</td><td class="num">{{ g.correct_count }}/{{ g.total_count }}</td><td class="num">{{ '+' if g.rating_delta >= 0 }}{{ g.rating_delta }}</td><td class="small">{{ g.finished_at|dt }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">Нәтиже жоқ.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Басқару тақтасы{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">IQUP Admin</div><h1>Басқару тақтасы</h1></div>
+  <div class="actions"><a class="btn btn-yellow" href="{{ url_for('live_list') }}">Оффлайн сайысты экранға шығару</a><a class="btn btn-outline" href="{{ url_for('question_edit') }}">+ Сұрақ</a></div></div>
+<div class="kpis">
+  <div class="kpi"><b>{{ stats.users }}</b><span>қатысушы (+{{ stats.users_week }} осы аптада)</span></div>
+  <div class="kpi"><b>{{ stats.games }}</b><span>ойын ({{ stats.games_today }} бүгін)</span></div>
+  <div class="kpi"><b>{{ stats.questions }}</b><span>белсенді сұрақ</span></div>
+  <div class="kpi {{ 'warn' if badge and badge.requests }}"><b>{{ badge.requests if badge else 0 }}</b><span>қаралмаған өтінім</span></div>
+  <div class="kpi {{ 'warn' if badge and badge.appeals }}"><b>{{ badge.appeals if badge else 0 }}</b><span>қаралмаған апелляция</span></div>
+  <div class="kpi"><b>{{ stats.survey_avg or '—' }}</b><span>сауалнама бағасы ({{ stats.survey }})</span></div>
+</div>
+<div class="grid grid-2">
+  <div>
+    <h3>Университеттер рейтингі</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>#</th><th>Университет</th><th class="num">Студент</th><th class="num">Ойын</th><th class="num">Ұпай</th></tr></thead>
+      <tbody>{% for u in ranking %}<tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td><td><a href="{{ url_for('university_detail', code=u.code) }}">{{ u.short_name }}</a></td><td class="num">{{ u.students }}</td><td class="num">{{ u.games }}</td><td class="num"><b>{{ u.rating_points }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div>
+    <h3>Соңғы ойындар</h3>
+    {% if recent %}<div class="table-wrap"><table class="table">
+      <thead><tr><th>Қатысушы</th><th>ЖОО</th><th class="num">Ұпай</th><th class="num">Рейтинг</th><th>Уақыты</th></tr></thead>
+      <tbody>{% for g in recent %}<tr><td>{{ g.full_name }}</td><td>{{ g.short_name or '—' }}</td><td class="num">{{ g.score }}/{{ g.max_score }}</td><td class="num"><span class="chip {{ 'chip-ok' if g.rating_delta >= 0 else 'chip-bad' }}">{{ '+' if g.rating_delta >= 0 }}{{ g.rating_delta }}</span></td><td class="small">{{ g.finished_at|dt }}</td></tr>{% endfor %}</tbody>
+    </table></div>{% else %}<div class="empty">Әзірге ойын жоқ.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

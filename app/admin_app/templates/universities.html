@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Университеттер{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Қатысушылар</div><h1>Университеттер</h1></div></div>
+<p class="muted">Әр университеттің <b>дербес деректер базасы</b> — PostgreSQL-дегі <code>uni_&lt;код&gt;</code> схемасы (students, results, requests көріністері). Жаңа университет қосылғанда схема триггер арқылы автоматты жасалады.</p>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Код / схема</th><th>Қысқа атауы</th><th>Толық атауы</th><th>Қала</th><th class="num">Реті</th><th>Белсенді</th><th class="num">Студент</th><th class="num">Ұпай</th><th></th></tr></thead>
+  <tbody>
+  {% for u in rows %}
+  <tr>
+    <td><code>uni_{{ u.code }}</code>{% if u.pending %}<div><span class="chip chip-yellow">{{ u.pending }} өтінім</span></div>{% endif %}
+      <form id="uf{{ u.id }}" method="post" action="{{ url_for('university_save') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ u.id }}"></form></td>
+    <td><input class="input" form="uf{{ u.id }}" name="short_name" value="{{ u.short_name }}" required aria-label="Қысқа атауы"></td>
+    <td><input class="input" form="uf{{ u.id }}" name="full_name" value="{{ u.full_name }}" required aria-label="Толық атауы"></td>
+    <td><input class="input" form="uf{{ u.id }}" name="city" value="{{ u.city }}" aria-label="Қала"></td>
+    <td><input class="input score-input" form="uf{{ u.id }}" name="sort_order" type="number" value="{{ u.sort_order }}" aria-label="Реті"></td>
+    <td><label class="check"><input type="checkbox" form="uf{{ u.id }}" name="is_active" value="1" {{ 'checked' if u.is_active }}></label></td>
+    <td class="num">{{ u.students }}</td>
+    <td class="num"><b>{{ u.rating_points }}</b></td>
+    <td><div class="actions"><button class="btn btn-blue btn-sm" form="uf{{ u.id }}" type="submit">Сақтау</button><a class="btn btn-outline btn-sm" href="{{ url_for('university_detail', code=u.code) }}">Деректер</a></div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<div class="card mt-3">
+  <h3>Жаңа университет қосу</h3>
+  <form class="form-grid" method="post" action="{{ url_for('university_save') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="code">Код (латынша) <span class="req">*</span></label><input class="input" id="code" name="code" pattern="[a-z][a-z0-9_]{1,19}" required placeholder="kbtu"></div>
+    <div class="field"><label for="short_name">Қысқа атауы <span class="req">*</span></label><input class="input" id="short_name" name="short_name" required></div>
+    <div class="field full"><label for="full_name">Толық атауы <span class="req">*</span></label><input class="input" id="full_name" name="full_name" required></div>
+    <div class="field"><label for="city">Қала</label><input class="input" id="city" name="city" value="Астана"></div>
+    <div class="field"><label for="sort_order">Реті</label><input class="input" id="sort_order" name="sort_order" type="number" value="10"></div>
+    <div><button class="btn btn-yellow" type="submit">Қосу</button></div>
+  </form>
+</div>
+{% endblock %}

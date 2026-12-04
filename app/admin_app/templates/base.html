@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Әкімші{% endblock %} — IQUP Admin</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/iqup.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="admin-body">
+{% set ep = request.endpoint or '' %}
+{% macro nav(endpoint, label, active_prefixes=(), count=none) -%}
+  {% set is_active = ep == endpoint or ep in active_prefixes %}
+  <a href="{{ url_for(endpoint) }}" class="{{ 'active' if is_active }}">{{ label }}{% if count %}<span class="badge">{{ count }}</span>{% endif %}</a>
+{%- endmacro %}
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="logo"><img src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="68" height="36"><span>Әкімші<br>сервері</span></div>
+    {{ nav('dashboard', 'Басқару тақтасы') }}
+    <div class="group">Қатысушылар</div>
+    {{ nav('requests_list', 'Университет өтінімдері', count=badge.requests if badge) }}
+    {{ nav('appeals_list', 'Апелляциялар', count=badge.appeals if badge) }}
+    {{ nav('users_list', 'Қатысушылар') }}
+    {{ nav('universities', 'Университеттер', ('university_detail',)) }}
+    <div class="group">Сайыс</div>
+    {{ nav('questions', 'Сұрақтар базасы', ('question_edit','questions_import')) }}
+    {{ nav('stages', 'Кезеңдер мен таймер') }}
+    {{ nav('live_list', 'Оффлайн сайыс (экран)', ('live_setup','live_control')) }}
+    <div class="group">Сайт мазмұны</div>
+    {{ nav('events_admin', 'Сайыстар каталогы', ('event_edit',)) }}
+    {{ nav('venues', 'Өткізу орындары') }}
+    {{ nav('survey', 'Сауалнама') }}
+    {{ nav('project', 'Жоба паспорты') }}
+    {{ nav('replication', 'Репликация күйі') }}
+    <div class="bottom">
+      {% if current_admin %}{{ current_admin.full_name }}<br><span class="small">{{ current_admin.email }}</span>{% endif %}
+      <div class="small mt-1">Оқу: {{ read_source }} · {{ instance_name }}</div>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Шығу</button></form>
+    </div>
+  </aside>
+  <main class="admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flashes" role="status">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

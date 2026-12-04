@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Сұрақтар базасы{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайыс</div><h1>Сұрақтар базасы</h1></div>
+  <div class="actions"><a class="btn btn-yellow" href="{{ url_for('question_edit', stage=stage) }}">+ Жаңа сұрақ</a><a class="btn btn-outline" href="{{ url_for('questions_import') }}">Импорт</a><a class="btn btn-outline" href="{{ url_for('questions_export') }}">JSON экспорт</a></div></div>
+<div class="kpis">
+  {% for s in stages %}{% set c = counts.get(s.stage) %}
+  <a class="kpi" href="{{ url_for('questions', stage=s.stage) }}"><b>{{ c.online if c else 0 }}</b><span>{{ s.stage }}. {{ s.name }} — онлайн ойынға (ойынға {{ s.question_count }} керек){% if c and c.total != c.online %} · барлығы {{ c.total }}{% endif %}</span></a>
+  {% endfor %}
+</div>
+<form class="toolbar" method="get">
+  <select class="input" name="stage"><option value="">Барлық кезең</option>{% for s in stages %}<option value="{{ s.stage }}" {{ 'selected' if stage == s.stage }}>{{ s.stage }}. {{ s.name }}</option>{% endfor %}</select>
+  <select class="input" name="mode"><option value="">Барлық режим</option><option value="both" {{ 'selected' if mode=='both' }}>онлайн + оффлайн</option><option value="offline" {{ 'selected' if mode=='offline' }}>тек оффлайн</option><option value="online" {{ 'selected' if mode=='online' }}>тек онлайн</option></select>
+  <input class="input" name="q" value="{{ q }}" placeholder="Мәтін немесе жауап бойынша іздеу">
+  <button class="btn btn-blue btn-sm" type="submit">Сүзу</button>
+  <span class="muted small">{{ rows|length }} сұрақ</span>
+</form>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>#</th><th>Кезең</th><th>Сұрақ</th><th>Жауап</th><th>Режим</th><th class="num">Қолданылды</th><th class="num">Дұрыс %</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr class="{{ 'muted' if not r.is_active }}">
+    <td>{{ r.id }}</td>
+    <td><span class="chip">{{ r.stage }}</span><div class="small muted">{{ 'тест' if r.qtype == 'test' else 'ашық' }} · {{ '★' * r.difficulty }}</div></td>
+    <td>{% if r.image_url %}<img class="thumb" src="{{ r.image_url }}" alt="">{% endif %}<div class="qtext">{{ r.text }}</div>{% if r.theme %}<span class="chip chip-yellow">{{ r.theme }}</span>{% endif %}{% if r.audio_url %} <span class="chip">аудио</span>{% endif %}{% if r.note %}<div class="small muted">{{ r.note }}</div>{% endif %}</td>
+    <td class="small"><b>{{ r.answer.split('|')[0] if r.answer }}</b>{% if r.answer and '|' in r.answer %}<div class="muted">+{{ r.answer.split('|')|length - 1 }} балама</div>{% endif %}</td>
+    <td>{% if not r.is_active %}<span class="status rejected">өшірулі</span>{% else %}<span class="chip chip-muted">{{ {'both':'екеуі','offline':'оффлайн','online':'онлайн'}[r.mode] }}</span>{% endif %}</td>
+    <td class="num">{{ r.used }}</td>
+    <td class="num">{{ r.success|int if r.success is not none else '—' }}</td>
+    <td><div class="actions">
+      <a class="btn btn-outline btn-sm" href="{{ url_for('question_edit', qid=r.id) }}">Өңдеу</a>
+      <form method="post" action="{{ url_for('question_toggle', qid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-sm" type="submit">{{ 'Өшіру' if r.is_active else 'Қосу' }}</button></form>
+      <form method="post" action="{{ url_for('question_delete', qid=r.id) }}" data-confirm="#{{ r.id }} сұрақты біржола өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Жою</button></form>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

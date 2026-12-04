@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Апелляциялар{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Қатысушылар</div><h1>Апелляциялар</h1></div></div>
+<p class="muted">Қабылданса — жауап дұрыс деп белгіленеді (бәс тігілсе +2), ойын ұпайы мен қатысушы рейтингі қайта есептеледі.</p>
+{% set tabs = [('pending','Қаралмаған'),('accepted','Қабылданған'),('rejected','Қабылданбаған'),('all','Барлығы')] %}
+{% include "_status_tabs.html" %}
+{% if rows %}
+<div class="grid">
+{% for a in rows %}
+  <div class="card">
+    <div class="section-head mb-2">
+      <div><span class="chip">{{ a.stage }}. {{ a.stage_name }}</span> <span class="chip chip-muted">ойын №{{ a.game_id }}</span> {% if a.bet %}<span class="chip chip-yellow">бәс тігілген</span>{% endif %}
+        <h3 class="mt-1">{{ a.full_name }} <span class="small muted">{{ a.email }}</span></h3></div>
+      <span class="status {{ a.status }}">{{ {'pending':'қаралуда','accepted':'қабылданды','rejected':'қабылданбады'}[a.status] }}</span>
+    </div>
+    <p><b>Сұрақ:</b> {{ a.q_text }}</p>
+    <div class="grid grid-3">
+      <div class="alert ok"><b>Дұрыс жауап (база):</b><br>{{ a.q_answer.replace('|', ' / ') }}</div>
+      <div class="alert warn"><b>Қатысушы жауабы:</b><br>{{ a.answer_text or ('уақыт бітті' if a.timed_out else '—') }}</div>
+      <div class="alert"><b>Себебі:</b><br>{{ a.reason }}</div>
+    </div>
+    {% if a.status == 'pending' %}
+    <div class="answer-row mt-2">
+      <form method="post" action="{{ url_for('appeal_decide', aid=a.id, decision='accept') }}" class="decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="input" name="admin_comment" placeholder="Түсініктеме (міндетті емес)" maxlength="500">
+        <label class="check small"><input type="checkbox" name="add_alternative" value="1"> Бұл жауапты сұраққа балама ретінде қосу</label>
+        <button class="btn btn-blue btn-sm" type="submit">Қабылдау</button>
+      </form>
+      <form method="post" action="{{ url_for('appeal_decide', aid=a.id, decision='reject') }}" class="decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="input" name="admin_comment" placeholder="Неге қабылданбады" maxlength="500">
+        <button class="btn btn-danger btn-sm" type="submit">Қабылдамау</button>
+      </form>
+    </div>
+    {% elif a.admin_comment %}<p class="small muted mt-1">Әкімші: {{ a.admin_comment }} · {{ a.resolved_at|dt }}</p>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% else %}<div class="empty">Апелляция жоқ.</div>{% endif %}
+{% endblock %}

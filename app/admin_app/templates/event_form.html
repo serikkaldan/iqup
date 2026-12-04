@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Сайыс{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('events_admin') }}">Сайыстар каталогы</a></div><h1>{{ ev.title or 'Жаңа сайыс' }}</h1></div></div>
+<form class="card form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label for="title">Атауы <span class="req">*</span></label><input class="input" id="title" name="title" value="{{ ev.title or '' }}" required maxlength="140"></div>
+    <div class="field"><label for="slug">Slug (URL) <span class="req">*</span></label><input class="input" id="slug" name="slug" value="{{ ev.slug or '' }}" required pattern="[a-z0-9-]+" placeholder="qalalyq-saiys-2026"></div>
+    <div class="field full"><label for="summary">Қысқаша сипаттама (карточка) <span class="req">*</span></label><input class="input" id="summary" name="summary" value="{{ ev.summary or '' }}" required maxlength="300"></div>
+    <div class="field full"><label for="description">Толық сипаттама (кемінде 2 абзац) <span class="req">*</span></label><textarea class="input" id="description" name="description" rows="8" required>{{ ev.description or '' }}</textarea></div>
+    <div class="field"><label for="audience">Мақсатты аудитория <span class="req">*</span></label><input class="input" id="audience" name="audience" value="{{ ev.audience or '' }}" required></div>
+    <div class="field"><label for="format">Формат <span class="req">*</span></label><input class="input" id="format" name="format" value="{{ ev.format or '' }}" required></div>
+    <div class="field"><label for="prize">Жүлде</label><input class="input" id="prize" name="prize" value="{{ ev.prize or '' }}"></div>
+    <div class="field"><label for="event_date">Күні</label><input class="input" id="event_date" name="event_date" type="date" value="{{ ev.event_date or '' }}"></div>
+    <div class="field"><label for="location">Өтетін орны</label><input class="input" id="location" name="location" value="{{ ev.location or '' }}"></div>
+    <div class="field"><label for="image_file">Сурет</label>{% if ev.image_url %}<img class="thumb" src="{{ ev.image_url }}" alt="">{% endif %}<input class="input" id="image_file" name="image_file" type="file" accept="image/*"><input type="hidden" name="image_url" value="{{ ev.image_url or '' }}"></div>
+    <div class="field"><label class="check"><input type="checkbox" name="is_published" value="1" {{ 'checked' if ev.is_published }}> Жарияланған</label></div>
+  </div>
+  <div class="actions"><button class="btn btn-yellow btn-lg" type="submit">Сақтау</button></div>
+</form>
+{% endblock %}

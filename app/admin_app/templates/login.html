@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Кіру — IQUP Admin</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/iqup.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"></head>
+<body>
+<div class="admin-login">
+  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="card">
+    <img class="logo" src="{{ url_for('static', filename='img/logo-blue.png') }}" alt="IQUP" width="180" height="96">
+    <h1 class="center">Әкімші сервері</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}<div class="alert warn mb-2">{{ msg }}</div>{% endfor %}{% endwith %}
+    <form class="form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Құпиясөз</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-blue btn-lg btn-block" type="submit">Кіру</button>
+    </form>
+    <p class="small muted center mt-2">Тек admin рөлі бар аккаунттар. Рөл серверде тексеріледі.</p>
+  </div>
+</div>
+</body></html>

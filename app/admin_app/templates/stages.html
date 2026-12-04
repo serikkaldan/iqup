@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Кезеңдер{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайыс</div><h1>Кезеңдер мен таймер</h1></div></div>
+<p class="muted">Онлайн ойын мен экрандағы оффлайн сайыс осы баптауларды қолданады. Әдепкі уақыт: тест — 30 с, ашық сұрақ — 60 с, соңғы кезең — 90 с.</p>
+<form method="post" class="grid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for s in stages %}{% set p = 's' ~ s.stage ~ '_' %}
+  <div class="card form-grid">
+    <div class="field"><label for="{{ p }}name">{{ s.stage }}-кезең атауы</label><input class="input" id="{{ p }}name" name="{{ p }}name" value="{{ s.name }}"></div>
+    <div class="field"><label>Түрі</label><input class="input" value="{{ {'test':'Тест','open':'Ашық жауап','final':'Ашық жауап + бәс (+2/−1)'}[s.kind] }}" disabled></div>
+    <div class="field"><label for="{{ p }}count">Онлайн ойындағы сұрақ саны</label><input class="input" type="number" min="1" max="20" id="{{ p }}count" name="{{ p }}count" value="{{ s.question_count }}"></div>
+    <div class="field"><label for="{{ p }}time">Бір сұраққа уақыт, секунд</label><input class="input" type="number" min="10" max="600" id="{{ p }}time" name="{{ p }}time" value="{{ s.time_limit }}"></div>
+    <div class="field full"><label for="{{ p }}tagline">Қысқа сипаттама</label><input class="input" id="{{ p }}tagline" name="{{ p }}tagline" value="{{ s.tagline }}"></div>
+    <div class="field full"><label for="{{ p }}rules">Ережесі</label><textarea class="input" id="{{ p }}rules" name="{{ p }}rules" rows="2">{{ s.rules }}</textarea></div>
+  </div>
+  {% endfor %}
+  <div><button class="btn btn-yellow btn-lg" type="submit">Сақтау</button></div>
+</form>
+{% endblock %}

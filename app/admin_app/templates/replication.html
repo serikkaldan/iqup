@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Репликация{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Lab 10–12</div><h1>PostgreSQL primary / standby</h1></div><a class="btn btn-outline" href="{{ url_for('replication') }}">Жаңарту</a></div>
+<div class="kpis">
+  <div class="kpi"><b>{{ 'false' if not primary.recovery else 'true' }}</b><span>primary: pg_is_in_recovery()</span></div>
+  <div class="kpi {{ 'warn' if not standby }}"><b>{{ ('true' if standby.recovery else 'false') if standby else 'қолжетімсіз' }}</b><span>standby: pg_is_in_recovery()</span></div>
+  <div class="kpi"><b>{{ senders|length }}</b><span>WAL ағыны (pg_stat_replication)</span></div>
+  <div class="kpi"><b>{{ health.status }}</b><span>/health · {{ health.instance }}</span></div>
+</div>
+<h3>pg_stat_replication (primary)</h3>
+{% if senders %}
+<div class="table-wrap"><table class="table"><thead><tr><th>application</th><th>client_addr</th><th>state</th><th>sync_state</th><th>sent_lsn</th><th>replay_lsn</th><th class="num">replay lag, с</th></tr></thead>
+<tbody>{% for s in senders %}<tr><td>{{ s.application_name }}</td><td>{{ s.client_addr }}</td><td><span class="status {{ 'approved' if s.state == 'streaming' else 'pending' }}">{{ s.state }}</span></td><td>{{ s.sync_state }}</td><td>{{ s.sent_lsn }}</td><td>{{ s.replay_lsn }}</td><td class="num">{{ '%.3f'|format(s.lag) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">Standby қосылмаған. <code>docker compose start postgres_standby</code></div>{% endif %}
+<div class="grid grid-2 mt-3">
+  <div class="card"><h3>Primary</h3><ul class="facts"><li><b>Нұсқа</b><span>{{ primary.version }}</span></li><li><b>WAL LSN</b><span>{{ primary.lsn }}</span></li></ul></div>
+  <div class="card"><h3>Standby</h3>{% if standby %}<ul class="facts"><li><b>Replay LSN</b><span>{{ standby.lsn }}</span></li><li><b>Соңғы транзакция</b><span>{{ standby.replayed_at|dt }}</span></li></ul>{% else %}<p class="muted">Қолжетімсіз — оқулар уақытша primary-ден жүреді.</p>{% endif %}</div>
+</div>
+<h3 class="mt-4">Тексеру командалары</h3>
+<div class="code-block">docker compose exec postgres_primary psql -U appuser -d projectdb -c "SELECT client_addr,state,sync_state FROM pg_stat_replication;"
+docker compose exec postgres_standby psql -U appuser -d projectdb -c "SELECT pg_is_in_recovery();"
+docker compose exec postgres_standby psql -U appuser -d projectdb -c "INSERT INTO venues(name,address,latitude,longitude) VALUES ('x','y',0,0);"   # read-only қатесі</div>
+{% endblock %}

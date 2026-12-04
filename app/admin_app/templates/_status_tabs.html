@@ -1,0 +1,3 @@
+<nav class="pill-tabs">
+  {% for key, label in tabs %}<a href="{{ url_for(request.endpoint, status=key) }}" class="{{ 'active' if status == key }}">{{ label }}</a>{% endfor %}
+</nav>

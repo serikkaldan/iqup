@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Өткізу орындары{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайт мазмұны</div><h1>Өткізу орындары (карта)</h1></div></div>
+<p class="muted">Ашық немесе шамамен көрсетілген орындар ғана. Қатысушылардың үй мекенжайлары енгізілмейді.</p>
+<div class="grid">
+{% for v in rows + [none] %}
+  <form class="card form-grid" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if v %}<input type="hidden" name="id" value="{{ v.id }}">{% endif %}
+    <div class="field full"><h3 class="mb-0">{{ v.name if v else 'Жаңа орын қосу' }}</h3></div>
+    <div class="field"><label>Атауы <span class="req">*</span></label><input class="input" name="name" value="{{ v.name if v else '' }}" required></div>
+    <div class="field"><label>Мекенжай <span class="req">*</span></label><input class="input" name="address" value="{{ v.address if v else '' }}" required></div>
+    <div class="field"><label>Ендік (latitude) <span class="req">*</span></label><input class="input" name="latitude" value="{{ v.latitude if v else '' }}" required inputmode="decimal"></div>
+    <div class="field"><label>Бойлық (longitude) <span class="req">*</span></label><input class="input" name="longitude" value="{{ v.longitude if v else '' }}" required inputmode="decimal"></div>
+    <div class="field"><label>Телефон</label><input class="input" name="phone" value="{{ (v.phone or '') if v else '' }}"></div>
+    <div class="field"><label>Email</label><input class="input" name="email" type="email" value="{{ (v.email or '') if v else '' }}"></div>
+    <div class="actions"><button class="btn {{ 'btn-blue' if v else 'btn-yellow' }}" type="submit">{{ 'Сақтау' if v else 'Қосу' }}</button></div>
+  </form>
+  {% if v %}<form method="post" action="{{ url_for('venue_delete', vid=v.id) }}" data-confirm="Орынды өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">«{{ v.name }}» өшіру</button></form>{% endif %}
+{% endfor %}
+</div>
+{% endblock %}

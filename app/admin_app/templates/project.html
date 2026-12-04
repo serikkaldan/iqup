@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Жоба паспорты{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Lab 13 · /project · тек admin</div><h1>Жоба паспорты</h1></div><span class="small muted">Соңғы өзгеріс: {{ p.updated_at|dt }}</span></div>
+<form class="card form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label for="project_name">Жоба атауы <span class="req">*</span></label><input class="input" id="project_name" name="project_name" value="{{ p.project_name }}" required></div>
+    <div class="field"><label for="tagline">Ұраны <span class="req">*</span></label><input class="input" id="tagline" name="tagline" value="{{ p.tagline }}" required></div>
+    {% for key, label, hint in [
+      ('problem_solution', 'Мәселе және MVP шешімі', 'Функциялар тізімі емес — қандай мәселені шешеді'),
+      ('target_audience', 'Мақсатты аудитория', 'Жасы, рөлі немесе жағдайы'),
+      ('market_analysis', 'Нарық талдауы', 'Тренд, сұраныс, кемінде 5 сұхбат/сауалнама нәтижесі; дереккөз пен жылын көрсетіңіз'),
+      ('competitors', 'Бәсекелестер (кемінде 3)', 'Функция, баға, қолжетімділік бойынша салыстыру'),
+      ('tam_sam_som', 'TAM / SAM / SOM', 'Есептеу тәсілі, дереккөзі және жылы'),
+      ('mvp_conclusion', 'MVP қорытындысы', 'Өлшенетін метрикамен негізделген қорытынды')] %}
+    <div class="field full"><label for="{{ key }}">{{ label }}</label><textarea class="input" id="{{ key }}" name="{{ key }}" rows="4">{{ p[key] }}</textarea><span class="hint">{{ hint }}</span></div>
+    {% endfor %}
+    <div class="field"><label for="decision">Шешім</label><select class="input" id="decision" name="decision">{% for d in ['build','pivot','stop'] %}<option value="{{ d }}" {{ 'selected' if p.decision == d }}>{{ d }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="next_metric">Келесі итерация метрикасы</label><input class="input" id="next_metric" name="next_metric" value="{{ p.next_metric }}" placeholder="Мысалы: апталық белсенді қатысушылар саны"></div>
+  </div>
+  <div class="actions"><button class="btn btn-yellow btn-lg" type="submit">Сақтау</button></div>
+</form>
+{% endblock %}

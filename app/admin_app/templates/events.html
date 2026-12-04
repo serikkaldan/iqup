@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Сайыстар каталогы{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайт мазмұны</div><h1>Сайыстар каталогы</h1></div><a class="btn btn-yellow" href="{{ url_for('event_edit') }}">+ Сайыс қосу</a></div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>Атауы</th><th>Slug</th><th>Күні</th><th>Жарияланған</th><th class="num">Пікір</th><th></th></tr></thead>
+  <tbody>{% for e in rows %}<tr>
+    <td>{% if e.image_url %}<img class="thumb" src="{{ e.image_url }}" alt="">{% endif %}</td>
+    <td><b>{{ e.title }}</b><div class="small muted">{{ e.summary[:110] }}</div></td>
+    <td><code>{{ e.slug }}</code></td><td class="small">{{ e.event_date|date if e.event_date else '—' }}</td>
+    <td>{% if e.is_published %}<span class="status approved">иә</span>{% else %}<span class="status pending">жасырын</span>{% endif %}</td>
+    <td class="num">{{ e.responses }}</td>
+    <td><div class="actions"><a class="btn btn-outline btn-sm" href="{{ url_for('event_edit', eid=e.id) }}">Өңдеу</a>
+      <form method="post" action="{{ url_for('event_delete', eid=e.id) }}" data-confirm="Сайысты және оның сауалнама жауаптарын өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Жою</button></form></div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

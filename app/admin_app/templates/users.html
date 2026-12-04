@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Қатысушылар{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Қатысушылар</div><h1>Тіркелген пайдаланушылар</h1></div></div>
+<form class="toolbar" method="get">
+  <input class="input" name="q" value="{{ q }}" placeholder="Аты немесе email">
+  <select class="input" name="uni"><option value="">Барлық ЖОО</option>{% for u in universities %}<option value="{{ u.id }}" {{ 'selected' if uni == u.id }}>{{ u.short_name }}</option>{% endfor %}</select>
+  <button class="btn btn-blue btn-sm" type="submit">Іздеу</button>
+  <span class="muted small">{{ rows|length }} жазба · құпиясөз хештері көрсетілмейді</span>
+</form>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Аты-жөні</th><th>ЖОО</th><th>Рөл</th><th class="num">Ойын</th><th class="num">Рейтинг</th><th>Тіркелді</th><th>Әрекет</th></tr></thead>
+  <tbody>
+  {% for u in rows %}
+  <tr>
+    <td><b>{{ u.full_name }}</b><div class="small muted">{{ u.email }}</div></td>
+    <td>{{ u.university or '—' }}</td>
+    <td><span class="chip {{ 'chip-yellow' if u.role == 'admin' }}">{{ u.role }}</span>{% if u.is_blocked %} <span class="status rejected">бұғатталған</span>{% endif %}</td>
+    <td class="num">{{ u.games }}</td>
+    <td class="num"><b>{{ u.rating }}</b></td>
+    <td class="small">{{ u.created_at|date }}</td>
+    <td><div class="actions">
+      {% for action, label, cls, confirm in [('unblock' if u.is_blocked else 'block', 'Ашу' if u.is_blocked else 'Бұғаттау', 'btn-outline' if u.is_blocked else 'btn-danger', none if u.is_blocked else 'Пайдаланушыны бұғаттайсыз ба?'),
+                                             ('demote' if u.role == 'admin' else 'promote', 'User ету' if u.role == 'admin' else 'Admin ету', 'btn-outline', 'Рөлді өзгертесіз бе?')] %}
+      <form method="post" action="{{ url_for('user_action', uid=u.id, action=action) }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn {{ cls }} btn-sm" type="submit">{{ label }}</button>
+      </form>
+      {% endfor %}
+      {% if u.university %}<form method="post" action="{{ url_for('user_action', uid=u.id, action='detach') }}" data-confirm="ЖОО-дан шығарасыз ба?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-sm" type="submit">ЖОО-дан шығару</button></form>{% endif %}
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Сұрақтарды импорттау{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('questions') }}">Сұрақтар базасы</a></div><h1>Сұрақтарды импорттау</h1></div></div>
+<div class="grid grid-2">
+  <form class="card form" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="file">JSON немесе CSV файл</label><input class="input" id="file" name="file" type="file" accept=".json,.csv,application/json,text/csv"></div>
+    <div class="field"><label for="raw">немесе мәтінді қойыңыз</label><textarea class="input" id="raw" name="raw" rows="10" placeholder='{"questions": [...]}'></textarea></div>
+    <button class="btn btn-yellow" type="submit">Импорттау</button>
+    <p class="small muted">Мәтіні мен кезеңі бірдей сұрақтар қайталанбайды.</p>
+  </form>
+  <div class="card">
+    <h3>JSON форматы</h3>
+<div class="code-block">{"questions": [
+  {"stage": 1, "qtype": "test", "text": "Сұрақ?",
+   "options": ["А", "Б", "С"], "correct_index": 1, "difficulty": 1},
+  {"stage": 3, "qtype": "open", "text": "ИКС ...",
+   "answer": "Аю|Аюы", "theme": null, "mode": "both"}
+]}</div>
+    <h3 class="mt-3">CSV бағандары</h3>
+<div class="code-block">stage,qtype,text,options,correct_index,answer,difficulty,theme,mode,explanation
+1,test,"Сұрақ?","А;Б;С",1,,1,,both,
+2,open,"Сұрақ?",,,"Бейжің|Пекин",2,Қалалар,both,</div>
+    <p class="small muted mt-2">Репозиторийдегі <code>data/questions.json</code> — 4 презентациядан жиналған толық база.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Сауалнама{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайт мазмұны · standby-дан оқылады</div><h1>Сауалнама жауаптары</h1></div><a class="btn btn-outline" href="{{ url_for('survey_export', event=ev, rating=rating) }}">CSV экспорт</a></div>
+<div class="kpis">{% for s in summary %}<div class="kpi"><b>{{ s.avg or '—' }}</b><span>{{ s.title }} · {{ s.n }} жауап</span></div>{% endfor %}</div>
+<form class="toolbar" method="get">
+  <select class="input" name="event"><option value="">Барлық сайыс</option>{% for e in events %}<option value="{{ e.id }}" {{ 'selected' if ev == e.id }}>{{ e.title }}</option>{% endfor %}</select>
+  <select class="input" name="rating"><option value="">Кез келген баға</option>{% for i in range(5,0,-1) %}<option value="{{ i }}" {{ 'selected' if rating == i }}>{{ '★' * i }}</option>{% endfor %}</select>
+  <button class="btn btn-blue btn-sm" type="submit">Сүзу</button>
+</form>
+{% if rows %}<div class="table-wrap"><table class="table">
+  <thead><tr><th>Сайыс</th><th>Қатысушы</th><th>Баға</th><th>Ниет</th><th>Пікір</th><th>Күні</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.full_name or '—' }}</td><td>{{ '★' * r.rating }}</td><td class="small">{{ r.intent }}</td><td class="small">{{ r.comment or '' }}</td><td class="small">{{ r.created_at|dt }}</td>
+  <td><form method="post" action="{{ url_for('survey_delete', sid=r.id) }}" data-confirm="Жауапты өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Жою</button></form></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<div class="empty">Жауап жоқ.</div>{% endif %}
+{% endblock %}

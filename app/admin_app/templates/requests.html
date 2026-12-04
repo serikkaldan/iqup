@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Университет өтінімдері{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Қатысушылар</div><h1>Университетке қосылу өтінімдері</h1></div></div>
+<p class="muted">Студент университетті таңдағанда өтінім түседі. Расталғаннан кейін оның рейтингі университет есебіне қосылады. Сайтты қолдану өтінімге тәуелді емес.</p>
+{% set tabs = [('pending','Қаралмаған'),('approved','Расталған'),('rejected','Қабылданбаған'),('all','Барлығы')] %}
+{% include "_status_tabs.html" %}
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Қатысушы</th><th>Сұраған ЖОО</th><th>Қазіргі ЖОО</th><th>Ескертпе</th><th>Күні</th><th>Шешім</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><b>{{ r.full_name }}</b><div class="small muted">{{ r.email }} · рейтинг {{ r.rating }}</div></td>
+    <td><span class="chip">{{ r.short_name }}</span></td>
+    <td>{{ r.current_uni or '—' }}</td>
+    <td class="small">{{ r.student_note or '—' }}</td>
+    <td class="small">{{ r.created_at|dt }}</td>
+    <td>
+      {% if r.status == 'pending' %}
+      <div class="decision">
+        <form method="post" action="{{ url_for('request_decide', rid=r.id, decision='approve') }}" class="actions">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-blue btn-sm" type="submit">Растау</button>
+        </form>
+        <form method="post" action="{{ url_for('request_decide', rid=r.id, decision='reject') }}" class="actions">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input class="input" name="admin_note" placeholder="Бас тарту себебі" maxlength="300">
+          <button class="btn btn-danger btn-sm" type="submit">Қабылдамау</button>
+        </form>
+      </div>
+      {% else %}<span class="status {{ r.status }}">{{ {'approved':'расталды','rejected':'қабылданбады'}[r.status] }}</span> <span class="small muted">{{ r.decided_at|dt }}{% if r.admin_note %} · {{ r.admin_note }}{% endif %}</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<div class="empty">Өтінім жоқ.</div>{% endif %}
+{% endblock %}

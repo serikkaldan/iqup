@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Сұрақ #' ~ qn.id if qn.id else 'Жаңа сұрақ' }}{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('questions') }}">Сұрақтар базасы</a></div><h1>{{ 'Сұрақ #' ~ qn.id if qn.id else 'Жаңа сұрақ' }}</h1></div></div>
+{% set opts = qn.options|as_list %}
+<form class="card form" method="post" enctype="multipart/form-data" id="qform">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <div class="field"><label for="stage">Кезең <span class="req">*</span></label>
+      <select class="input" id="stage" name="stage">{% for s in stages %}<option value="{{ s.stage }}" data-kind="{{ s.kind }}" {{ 'selected' if qn.stage == s.stage }}>{{ s.stage }}. {{ s.name }} ({{ {'test':'тест','open':'ашық','final':'ашық + бәс'}[s.kind] }})</option>{% endfor %}</select></div>
+    <div class="field"><label for="qtype">Түрі</label>
+      <select class="input" id="qtype" name="qtype"><option value="test" {{ 'selected' if qn.qtype == 'test' }}>Тест (нұсқалы)</option><option value="open" {{ 'selected' if qn.qtype == 'open' }}>Ашық жауап</option></select>
+      <span class="hint">Онлайн ойында 1-кезең тест сұрақтарын, қалғандары ашық сұрақтарды алады.</span></div>
+    <div class="field full"><label for="text">Сұрақ мәтіні <span class="req">*</span></label><textarea class="input" id="text" name="text" required rows="5">{{ qn.text or '' }}</textarea>
+      <span class="hint">«Сынақ» кезеңінде жасырылған сөзді ИКС (зат есім) / БҮЙТІП (етістік) деп жазыңыз.</span></div>
+
+    <div class="field full only-test">
+      <label>Жауап нұсқалары — дұрысын белгілеңіз</label>
+      <div class="grid" id="optList">
+        {% for o in (opts if opts else ['', '', '']) %}
+        <div class="opt-row"><input type="radio" name="correct_index" value="{{ loop.index0 }}" aria-label="Дұрыс нұсқа" {{ 'checked' if qn.correct_index == loop.index0 }}><input class="input" name="options" value="{{ o }}" placeholder="{{ 'ABCDEF'[loop.index0] }} нұсқасы"></div>
+        {% endfor %}
+      </div>
+      <button class="link-btn mt-1" type="button" id="addOpt">+ нұсқа қосу</button>
+    </div>
+    <div class="field full only-open"><label for="answer">Дұрыс жауап <span class="req">*</span></label>
+      <input class="input" id="answer" name="answer" value="{{ qn.answer if qn.qtype == 'open' and qn.answer else '' }}" placeholder="Бейжің|Пекин|Beijing">
+      <span class="hint">Баламаларды «|» арқылы бөліңіз. Бірінші жауап экранда көрсетіледі. Тексеру регистрге, тыныс белгілеріне, қ/к, ү/у сияқты әріптерге және ұсақ қателерге сезімтал емес.</span></div>
+
+    <div class="field"><label for="difficulty">Күрделілігі</label><select class="input" id="difficulty" name="difficulty">{% for d, n in [(1,'Жеңіл'),(2,'Орташа'),(3,'Күрделі')] %}<option value="{{ d }}" {{ 'selected' if qn.difficulty == d }}>{{ n }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="theme">Тақырып (Аралас кезеңі үшін)</label><input class="input" id="theme" name="theme" value="{{ qn.theme or '' }}" placeholder="Мысалы: Қалалар"><span class="hint">Бір тақырыптағы сұрақтар онлайн ойында бірге беріледі.</span></div>
+    <div class="field"><label for="mode">Режим</label><select class="input" id="mode" name="mode"><option value="both" {{ 'selected' if qn.mode == 'both' }}>Онлайн + оффлайн</option><option value="offline" {{ 'selected' if qn.mode == 'offline' }}>Тек оффлайн (экран)</option><option value="online" {{ 'selected' if qn.mode == 'online' }}>Тек онлайн</option></select></div>
+    <div class="field"><label class="check"><input type="checkbox" name="is_active" value="1" {{ 'checked' if qn.is_active }}> Белсенді</label></div>
+
+    <div class="field"><label for="image_file">Сурет (jpg, png, webp)</label>
+      {% if qn.image_url %}<img class="thumb" src="{{ qn.image_url }}" alt=""><label class="check small"><input type="checkbox" name="remove_image" value="1"> суретті алып тастау</label>{% endif %}
+      <input class="input" id="image_file" name="image_file" type="file" accept="image/*">
+      <input type="hidden" name="image_url" value="{{ qn.image_url or '' }}"></div>
+    <div class="field"><label for="audio_file">Аудио / видео (mp3, ogg, wav, m4a, mp4)</label>
+      {% if qn.audio_url %}<audio controls src="{{ qn.audio_url }}"></audio><label class="check small"><input type="checkbox" name="remove_audio" value="1"> аудионы алып тастау</label>{% endif %}
+      <input class="input" id="audio_file" name="audio_file" type="file" accept="audio/*,video/mp4,video/webm">
+      <input type="hidden" name="audio_url" value="{{ qn.audio_url or '' }}"></div>
+
+    <div class="field full"><label for="explanation">Түсініктеме (жауап слайдында және апелляцияда)</label><textarea class="input" id="explanation" name="explanation" rows="2">{{ qn.explanation or '' }}</textarea></div>
+    <div class="field"><label for="source">Дереккөз</label><input class="input" id="source" name="source" value="{{ qn.source or '' }}"></div>
+    <div class="field"><label for="note">Ішкі ескертпе</label><input class="input" id="note" name="note" value="{{ qn.note or '' }}"></div>
+  </div>
+  <div class="actions"><button class="btn btn-yellow btn-lg" type="submit">Сақтау</button><a class="btn btn-outline btn-lg" href="{{ url_for('questions', stage=qn.stage) }}">Болдырмау</a></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}
