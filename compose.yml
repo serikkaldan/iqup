@@ -1,57 +1,67 @@
+# IQUP: nginx -> (web, web_replica) + admin -> postgres_primary / postgres_standby, + cloudflared
+# Іске қосу:  docker compose up -d --build
+
+x-app-env: &app-env
+  PRIMARY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_primary:5432/${POSTGRES_DB}
+  STANDBY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_standby:5432/${POSTGRES_DB}
+  GITHUB_URL: ${GITHUB_URL:-https://github.com/serikkaldan/iqup}
+  COOKIE_SECURE: "1"
+
 x-web-base: &web-base
   build: .
-  command: gunicorn --bind 0.0.0.0:5000 --workers 2 app:app
+  image: iqup-app:latest
   environment:
-    PRIMARY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_primary:5432/${POSTGRES_DB}
-    STANDBY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_standby:5432/${POSTGRES_DB}
+    <<: *app-env
     SECRET_KEY: ${SECRET_KEY}
   expose:
     - "5000"
+  volumes:
+    - media_data:/srv/media:ro
   depends_on:
     postgres_primary:
       condition: service_healthy
     postgres_standby:
       condition: service_healthy
   healthcheck:
-    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)"]
     interval: 5s
-    timeout: 3s
+    timeout: 4s
     retries: 15
+  restart: unless-stopped
 
 services:
   postgres_primary:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       REPLICATOR_USER: ${REPLICATOR_USER}
       REPLICATOR_PASSWORD: ${REPLICATOR_PASSWORD}
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10",
+              "-c", "max_replication_slots=10", "-c", "wal_keep_size=128MB", "-c", "hot_standby=on"]
     volumes:
-      - pg_primary_data:/var/lib/postgresql/data
-      - ./db_init/init_primary.sh:/docker-entrypoint-initdb.d/init_primary.sh:ro
+      - pg17_primary_data:/var/lib/postgresql/data
+      - ./db/primary-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 15
+      retries: 20
+    restart: unless-stopped
 
   postgres_standby:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
-      PGPASSWORD: ${REPLICATOR_PASSWORD}
-    command: |
-      bash -c "
-      if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
-        until pg_isready -h postgres_primary -p 5432; do sleep 2; done
-        rm -rf /var/lib/postgresql/data/*
-        pg_basebackup -h postgres_primary -D /var/lib/postgresql/data -U ${REPLICATOR_USER} -v -P -R -X stream
-        chmod 0700 /var/lib/postgresql/data
-      fi
-      exec docker-entrypoint.sh postgres -c hot_standby=on
-      "
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      REPLICATOR_USER: ${REPLICATOR_USER}
+      REPLICATOR_PASSWORD: ${REPLICATOR_PASSWORD}
+    entrypoint: ["sh", "/setup-standby.sh"]
     volumes:
-      - pg_standby_data:/var/lib/postgresql/data
+      - pg17_standby_data:/var/lib/postgresql/data
+      - ./db/standby/setup-standby.sh:/setup-standby.sh:ro
     depends_on:
       postgres_primary:
         condition: service_healthy
@@ -59,7 +69,8 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 15
+      retries: 30
+    restart: unless-stopped
 
   web:
     <<: *web-base
@@ -68,26 +79,30 @@ services:
     <<: *web-base
 
   admin:
+    image: iqup-app:latest
     build: .
-    command: gunicorn --bind 0.0.0.0:5001 --workers 2 admin_app:admin_app
+    command: ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "2", "--access-logfile", "-", "wsgi_admin:app"]
     environment:
-      PRIMARY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_primary:5432/${POSTGRES_DB}
-      STANDBY_DB_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres_standby:5432/${POSTGRES_DB}
-      SECRET_KEY: ${SECRET_KEY}
-      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      <<: *app-env
+      ADMIN_SECRET_KEY: ${ADMIN_SECRET_KEY}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_NAME: ${ADMIN_NAME:-IQUP әкімші}
     expose:
       - "5001"
+    volumes:
+      - media_data:/srv/media
     depends_on:
       postgres_primary:
         condition: service_healthy
       postgres_standby:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5001/health', timeout=3)"]
       interval: 5s
-      timeout: 3s
+      timeout: 4s
       retries: 15
+    restart: unless-stopped
 
   nginx:
     image: nginx:1.27-alpine
@@ -96,8 +111,11 @@ services:
       - "443:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/security_headers.conf:/etc/nginx/security_headers.conf:ro
+      - ./nginx/proxy_params.conf:/etc/nginx/proxy_params.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
       - ./static:/srv/static:ro
+      - media_data:/srv/media:ro
     depends_on:
       web:
         condition: service_healthy
@@ -110,7 +128,23 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  # Lab 13: уақытша HTTPS сілтеме (https://*.trycloudflare.com) — пайдаланушы сайты
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://nginx:8080
+    depends_on: [nginx]
+    restart: unless-stopped
+
+  # Әкімші сервері үшін бөлек туннель (логин мен рөл тексерісі арқылы қорғалған)
+  cloudflared_admin:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://nginx:8081
+    depends_on: [nginx]
+    restart: unless-stopped
 
 volumes:
-  pg_primary_data:
-  pg_standby_data:
+  pg17_primary_data:
+  pg17_standby_data:
+  media_data:
