@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Оффлайн сайыс{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайыс</div><h1>Оффлайн сайыс — экранға шығару</h1></div></div>
+<p class="muted">PDF-презентацияның орнына: сұрақтарды базадан таңдаңыз, командаларды қосыңыз да, «Экран» бетін проекторда толық экранға ашыңыз. Слайдтарды пернетақтамен немесе телефондағы «Пульт» бетінен басқарасыз.</p>
+<div class="grid grid-2">
+  <form class="card form" method="post" action="{{ url_for('live_new') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h3>Жаңа сайыс</h3>
+    <div class="field"><label for="title">Атауы</label><input class="input" id="title" name="title" value="Қалалық IQUP интеллектуалды сайысы"></div>
+    <div class="field"><label for="subtitle">Тақырыпша</label><input class="input" id="subtitle" name="subtitle" value="Интеллектуалды сайысы"></div>
+    <label class="check"><input type="checkbox" name="autofill" value="1" checked> Сұрақтарды әр кезеңге автоматты таңдау</label>
+    <div class="field"><label for="per_stage">Әр кезеңдегі сұрақ саны</label><input class="input" id="per_stage" name="per_stage" type="number" min="1" max="12" value="6"></div>
+    <button class="btn btn-yellow" type="submit">Жасау</button>
+  </form>
+  <div>
+    {% if rows %}
+    <div class="grid">
+      {% for e in rows %}
+      <div class="card">
+        <div class="section-head mb-2"><div><h3 class="mb-0">{{ e.title }}</h3><span class="small muted">{{ e.created_at|dt }} · {{ e.questions }} сұрақ · {{ e.teams }} команда</span></div><span class="status {{ 'approved' if e.status == 'live' else ('finished' if e.status == 'done' else 'pending') }}">{{ {'draft':'дайындық','live':'жүріп жатыр','done':'аяқталды'}[e.status] }}</span></div>
+        <div class="actions">
+          <a class="btn btn-blue btn-sm" href="{{ url_for('live_setup', eid=e.id) }}">Дайындау</a>
+          <a class="btn btn-yellow btn-sm" href="{{ url_for('live_screen', eid=e.id) }}" target="_blank" rel="noopener">Экран ↗</a>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('live_control', eid=e.id) }}">Пульт және ұпай</a>
+          <form method="post" action="{{ url_for('live_delete', eid=e.id) }}" data-confirm="Сайысты өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Жою</button></form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty">Әзірге оффлайн сайыс жоқ.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

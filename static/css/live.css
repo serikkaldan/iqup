@@ -1,0 +1,78 @@
+/* Оффлайн сайыс экраны: 1920×1080 слайд, терезеге масштабталады. Стиль — IQUP презентацияларына ұқсас. */
+html,body.live-body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
+.viewport{position:fixed;inset:0;overflow:hidden}
+.slide{width:1920px;height:1080px;position:absolute;left:50%;top:50%;overflow:hidden;background:var(--blue-700);color:#fff;transform-origin:center center;font-family:var(--font)}
+.slide *{box-sizing:border-box}
+.blackout{position:fixed;inset:0;background:#000;z-index:20}
+.hint-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;z-index:30;transition:opacity .6s}
+.hint-bar.fade{opacity:0}
+.s-band{position:absolute;left:0;right:0;bottom:0;height:54px;background:url(../img/ornament-band.svg) repeat-x;background-size:auto 54px;opacity:.9}
+.s-rosette{position:absolute;width:760px;height:760px;right:-200px;bottom:-220px;background:url(../img/ornament-rosette.svg) center/contain no-repeat;opacity:.1}
+.s-frame{position:absolute;inset:0;border:56px solid var(--yellow)}
+.s-frame-inner{position:absolute;inset:56px;border-radius:48px;background:linear-gradient(160deg,#1B6FB8,var(--blue-700) 55%,var(--blue-800));overflow:hidden}
+.s-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px}
+.s-title{font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:0}
+.s-yellow{color:var(--yellow)}
+.s-cover .logo-row{display:flex;align-items:center;gap:60px}
+.s-cover .logo-row img{width:520px;height:auto;filter:drop-shadow(0 18px 40px rgba(0,0,0,.25))}
+.s-cover .logo-row .divider{width:6px;height:260px;background:#fff;border-radius:3px;opacity:.9}
+.s-cover .logo-row .t{font-size:80px;font-weight:900;text-align:left;text-transform:uppercase;line-height:1.02;text-shadow:0 6px 0 rgba(4,30,69,.35)}
+/* жолақ: «6 сұрақ · 1 кезең · 40 секунд» */
+.s-strip{position:absolute;left:0;right:0;top:250px;height:200px;background:var(--yellow);display:grid;grid-template-columns:repeat(3,1fr);align-items:center;color:var(--blue-950)}
+.s-strip div{display:flex;align-items:center;justify-content:center;gap:34px}
+.s-strip svg{width:120px;height:120px}
+.s-strip b{display:block;font-size:64px;font-weight:900;line-height:1}
+.s-strip span{font-size:34px;font-weight:800}
+.s-head{position:absolute;top:70px;left:0;right:0;text-align:center;font-size:120px;font-weight:900;color:var(--yellow);margin:0;line-height:1}
+.s-body{position:absolute;left:150px;right:150px;top:500px;font-size:54px;font-weight:800;text-transform:uppercase;line-height:1.3}
+.s-list{list-style:none;margin:0;padding:0;font-size:60px;font-weight:900;line-height:1.45;text-transform:uppercase}
+.s-list li span{color:var(--yellow);margin-right:22px}
+/* сұрақ слайды */
+.s-q{position:absolute;inset:0;background:var(--yellow)}
+.s-q .panel{position:absolute;top:0;bottom:0;left:200px;right:200px;background:#0B5E8A;background:linear-gradient(180deg,#0A5A86,#084A72)}
+.s-q .content{position:absolute;top:110px;left:270px;right:270px;bottom:110px;display:grid;grid-template-columns:1fr auto;gap:60px;align-items:start}
+.s-q.has-img .content{grid-template-columns:1.15fr .85fr}
+.s-q .qtext{font-size:58px;font-weight:900;text-transform:uppercase;line-height:1.18;white-space:pre-line;margin:0 0 54px}
+.s-q.long .qtext{font-size:42px}
+.s-q.xlong .qtext{font-size:34px;line-height:1.25}
+.s-q .opts{list-style:none;margin:0;padding:0 0 0 60px;display:grid;gap:30px;font-size:56px;font-weight:500;text-transform:uppercase}
+.s-q .opts li.ok{color:var(--yellow);font-weight:800}
+.s-q .opts li.ok::after{content:"  ✓"}
+.s-q .img{max-width:100%;max-height:640px;border-radius:24px;box-shadow:0 30px 60px rgba(0,0,0,.35);object-fit:contain;justify-self:end;background:#fff}
+.s-q .answer{display:inline-block;margin-top:24px;padding:22px 44px;border-radius:24px;background:var(--yellow);color:var(--blue-950);font-size:70px;font-weight:900;text-transform:uppercase;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.s-q .expl{font-size:34px;font-weight:600;margin-top:30px;opacity:.9;max-width:1200px}
+.s-q .tag{position:absolute;top:36px;left:270px;font-size:30px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.s-q .bet{position:absolute;left:270px;bottom:56px;font-size:30px;font-weight:800;color:var(--yellow)}
+.s-q audio{width:900px;margin-top:20px}
+.s-timer{position:absolute;top:40px;right:40px;width:200px;height:200px;z-index:5}
+.s-timer svg{width:200px;height:200px;transform:rotate(-90deg)}
+.s-timer circle{fill:none;stroke-width:16}
+.s-timer .track{stroke:rgba(4,30,69,.25)}
+.s-timer .prog{stroke:var(--blue-900);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.s-timer .num{position:absolute;inset:0;display:grid;place-items:center;font-size:76px;font-weight:900;color:var(--blue-950);font-variant-numeric:tabular-nums}
+.s-timer.danger .prog{stroke:#D6343F}
+.s-timer.danger .num{color:#D6343F}
+.s-timer.idle .num{font-size:40px}
+/* ұпай кестесі */
+.s-board{position:absolute;top:220px;left:220px;right:220px;display:grid;gap:22px}
+.s-board .row{display:grid;grid-template-columns:90px 1fr 520px 160px;gap:30px;align-items:center;background:rgba(255,255,255,.08);border-radius:28px;padding:22px 34px;font-size:46px;font-weight:800}
+.s-board .row .n{width:80px;height:80px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+.s-board .row:first-child{background:var(--yellow);color:var(--blue-950)}
+.s-board .row:first-child .n{background:var(--blue-900);color:var(--yellow)}
+.s-board .bar{height:22px;border-radius:11px;background:rgba(255,255,255,.15);overflow:hidden}
+.s-board .bar i{display:block;height:100%;background:var(--yellow);border-radius:11px}
+.s-board .row:first-child .bar{background:rgba(4,30,69,.15)}
+.s-board .row:first-child .bar i{background:var(--blue-900)}
+.s-board .s-pts{text-align:right;font-size:58px;font-weight:900}
+.s-board .uni{font-size:28px;font-weight:600;opacity:.75}
+.s-podium{position:absolute;left:300px;right:300px;bottom:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;align-items:end;text-align:center}
+.s-podium .p{border-radius:36px 36px 0 0;background:rgba(255,255,255,.12);padding:40px 20px;display:flex;flex-direction:column;justify-content:flex-end}
+.s-podium .p b{font-size:120px;font-weight:900;line-height:1;color:var(--yellow)}
+.s-podium .p .name{font-size:54px;font-weight:900;margin-top:16px}
+.s-podium .p .s-pts{font-size:36px;font-weight:700;opacity:.85}
+.s-podium .p1{height:620px;background:var(--yellow);color:var(--blue-950)}
+.s-podium .p1 b{color:var(--blue-900)}
+.s-podium .p2{height:500px}.s-podium .p3{height:420px}
+.s-teams{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:70px;max-width:1500px}
+.s-teams span{padding:22px 40px;border-radius:999px;background:rgba(255,255,255,.12);font-size:44px;font-weight:800}
+.s-empty{font-size:44px;opacity:.8}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ ev.title }}{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('live_list') }}">Оффлайн сайыс</a> / дайындау</div><h1>{{ ev.title }}</h1></div>
+  <div class="actions"><a class="btn btn-yellow" href="{{ url_for('live_screen', eid=ev.id) }}" target="_blank" rel="noopener">Экранды ашу ↗</a><a class="btn btn-blue" href="{{ url_for('live_control', eid=ev.id) }}">Пульт және ұпай</a></div></div>
+
+<div class="grid grid-2">
+  <form class="card form" method="post" id="settings">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="settings">
+    <h3>Баптаулар</h3>
+    <div class="field"><label for="t">Атауы</label><input class="input" id="t" name="title" value="{{ ev.title }}"></div>
+    <div class="field"><label for="st">Тақырыпша (мұқабада)</label><input class="input" id="st" name="subtitle" value="{{ ev.subtitle }}"></div>
+    <div class="field"><label for="rm">Жауаптарды көрсету</label><select class="input" id="rm" name="reveal_mode">
+      <option value="grouped" {{ 'selected' if ev.reveal_mode == 'grouped' }}>Топтап: 3-кезеңнен кейін үзіліс + жауаптар, соңында қалғаны</option>
+      <option value="after_stage" {{ 'selected' if ev.reveal_mode == 'after_stage' }}>Әр кезеңнен кейін бірден</option></select></div>
+    <div class="field"><label for="bt">Үзіліс слайдының мәтіні</label><input class="input" id="bt" name="break_text" value="{{ ev.break_text }}"></div>
+    <button class="btn btn-blue" type="submit">Сақтау</button>
+  </form>
+  <div class="card" id="add_team">
+    <h3>Командалар</h3>
+    {% if teams %}<ul class="facts">{% for t in teams %}<li><b>{{ t.name }}</b><span class="actions">{{ t.short_name or '' }}
+      <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="del_team"><input type="hidden" name="team_id" value="{{ t.id }}"><button class="btn btn-danger btn-sm" type="submit">×</button></form></span></li>{% endfor %}</ul>
+    {% else %}<p class="muted">Команда қосылмаған — ұпай кестесі үшін қосыңыз.</p>{% endif %}
+    <form class="toolbar mt-2" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="add_team">
+      <input class="input" name="name" placeholder="Команда атауы" required maxlength="80">
+      <select class="input" name="university_id"><option value="">ЖОО</option>{% for u in universities %}<option value="{{ u.id }}">{{ u.short_name }}</option>{% endfor %}</select>
+      <button class="btn btn-yellow btn-sm" type="submit">Қосу</button>
+    </form>
+  </div>
+</div>
+
+<div class="section-head mt-4" id="questions"><div><h2 class="mb-0">Сұрақтар</h2><p class="muted mb-0">Белгіленген сұрақтар экранға шығады. «№» — кезең ішіндегі реті. Барлығы {{ slides|length }} слайд.</p></div>
+  <form class="actions" method="post" data-confirm="Қазіргі таңдау ауыстырылады. Жалғастырасыз ба?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="autofill">
+    <input class="input score-input" type="number" name="per_stage" value="6" min="1" max="12" aria-label="Әр кезеңге"><button class="btn btn-outline" type="submit">Автоматты таңдау</button></form></div>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="questions">
+  {% for s in stages %}
+  {% set qs = questions|selectattr('stage', 'equalto', s.stage)|list %}
+  <h3 class="mt-3">{{ s.stage }}. {{ s.name }} <span class="chip">{{ qs|selectattr('chosen')|list|length }} таңдалды</span> <span class="chip chip-yellow">{{ s.time_limit }} с</span></h3>
+  <div class="table-wrap">
+    {% for q in qs %}
+    <label class="qpick {{ 'chosen' if q.chosen }}">
+      <input type="checkbox" name="q" value="{{ q.id }}" {{ 'checked' if q.chosen }}>
+      <input class="input" type="number" name="pos_{{ q.id }}" value="{{ q.position or '' }}" min="1" max="99" aria-label="Реті">
+      <span><span class="qtext">{{ q.text }}</span><span class="small muted">Жауап: {{ (q.answer or '').split('|')[0] }}{% if q.theme %} · {{ q.theme }}{% endif %}{% if q.image_url %} · сурет{% endif %}{% if q.audio_url %} · аудио{% endif %}{% if q.mode == 'offline' %} · тек оффлайн{% endif %}</span></span>
+      <span class="small muted">#{{ q.id }}</span>
+    </label>
+    {% else %}<div class="empty">Бұл кезеңге сұрақ жоқ.</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <div class="mt-3"><button class="btn btn-yellow btn-lg" type="submit">Таңдауды сақтау</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}

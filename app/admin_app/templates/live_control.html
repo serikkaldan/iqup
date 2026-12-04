@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Пульт — {{ ev.title }}{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs"><a href="{{ url_for('live_list') }}">Оффлайн сайыс</a> / <a href="{{ url_for('live_setup', eid=ev.id) }}">{{ ev.title }}</a></div><h1>Пульт және ұпайлар</h1></div>
+  <a class="btn btn-yellow" href="{{ url_for('live_screen', eid=ev.id) }}" target="_blank" rel="noopener">Экранды ашу ↗</a></div>
+<div id="live" data-mode="control" data-state-url="{{ url_for('live_state', eid=ev.id) }}" data-action-url="{{ url_for('live_action', eid=ev.id) }}" data-slides-url="{{ url_for('live_slides', eid=ev.id) }}">
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="section-head mb-2">
+        <div><span class="eyebrow">Қазіргі слайд</span><h3 class="mt-1 mb-0" id="curTitle">—</h3></div>
+        <div class="center"><div class="timer-display" id="timerDisplay">--</div><span class="small muted" id="timerState">таймер</span></div>
+      </div>
+      <div class="remote">
+        <button class="btn btn-outline" data-act="prev">← Артқа</button>
+        <button class="btn btn-yellow" data-act="timer_toggle">▶ / ❚❚ Таймер</button>
+        <button class="btn btn-outline" data-act="timer_reset">↺ Таймер</button>
+        <button class="btn btn-blue" data-act="next">Келесі →</button>
+      </div>
+      <div class="actions mt-2"><button class="btn btn-outline btn-sm" data-act="blackout">Экранды қарайту (B)</button><button class="btn btn-outline btn-sm" data-act="finish">Сайысты аяқтау</button></div>
+      <h4 class="mt-3">Слайдтар ({{ slides|length }})</h4>
+      <div class="slide-list" id="slideList">
+        {% for s in slides %}
+        <button class="slide-btn" data-goto="{{ s.i }}" type="button"><span class="i">{{ s.i + 1 }}</span><span>{{ {'cover':'Мұқаба','about':'Quiz туралы','teams':'Командалар','stage':'Кезең: ' ~ (s.name or ''),'question':'Сұрақ ' ~ (s.number or '') ~ ' · ' ~ (s.stage_name or ''),'answer':'Жауап ' ~ (s.number or '') ~ ' · ' ~ (s.stage_name or ''),'section':s.title or '','stage_mini':'Жауаптар: ' ~ (s.stage_name or ''),'break':'Үзіліс','scoreboard':'Ұпай кестесі','final':'Қорытынды','thanks':'Соңы'}[s.type] }}{% if s.type in ('question','answer') %}<span class="small muted"> — {{ s.text[:60] }}…</span>{% endif %}</span></button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <h3>Командалар ұпайы</h3>
+      {% if teams %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Команда</th>{% for st in stage_nos %}<th class="num">{{ stages[st].name if st in stages else st }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for t in teams %}<tr><td><b>{{ t.name }}</b></td>{% for st in stage_nos %}<td class="num"><input class="input score-input" name="s_{{ t.id }}_{{ st }}" value="{{ scores.get((t.id, st), '') }}" inputmode="decimal" aria-label="{{ t.name }} {{ st }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+        <button class="btn btn-yellow mt-2" type="submit">Ұпайларды сақтау</button>
+        <p class="small muted">«Рас» кезеңінде бәс тігілген дұрыс жауап +2, қатесі −1. Сақтағаннан кейін экрандағы ұпай кестесі өзі жаңарады.</p>
+      </form>
+      {% else %}<p class="muted">Алдымен <a href="{{ url_for('live_setup', eid=ev.id) }}#add_team">команда қосыңыз</a>.</p>{% endif %}
+      <h4 class="mt-3">Пернетақта (экран бетінде)</h4>
+      <ul class="facts small"><li><b>→ / Space</b><span>келесі слайд</span></li><li><b>←</b><span>алдыңғы слайд</span></li><li><b>T</b><span>таймерді қосу / тоқтату</span></li><li><b>R</b><span>таймерді қайта бастау</span></li><li><b>B</b><span>экранды қарайту</span></li><li><b>F</b><span>толық экран</span></li></ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/live.js') }}" defer></script>{% endblock %}
