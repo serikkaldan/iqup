@@ -3,7 +3,7 @@
 {% block content %}
 {% set pct = ((game.score if game.score > 0 else 0) * 100 / game.max_score)|round|int if game.max_score else 0 %}
 <section class="page-hero">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container result-hero">
     <div class="score-ring" data-p="{{ pct }}"><span>{{ game.score }}<small>/ {{ game.max_score }} ұпай</small></span></div>
     <div>

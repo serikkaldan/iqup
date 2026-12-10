@@ -9,10 +9,20 @@
   <div class="container">
     <div class="game-top">
       <div class="stage-track" id="stageTrack" aria-label="Кезеңдер">{% for t in track %}<span data-stage="{{ t.stage }}">{{ loop.index }}. {{ t.name }}</span>{% endfor %}</div>
+      <div class="game-tools">
+      {% if music_enabled %}
+      <button class="music-btn" type="button" id="musicBtn" aria-pressed="false" title="Фондық музыка">
+        <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="lbl">Музыка</span>
+      </button>
+      <audio id="bgm" src="{{ music_url }}" loop preload="none"></audio>
+      {% endif %}
       <form method="post" action="{{ url_for('game_finish', game_id=game.id) }}" id="finishForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-white-outline btn-sm" type="submit">Ойынды аяқтау</button>
       </form>
+      </div>
     </div>
 
     <div id="view" aria-live="polite">

@@ -12,6 +12,39 @@
   var timerHandle = null;
   var busy = false;
 
+  /* ---------- фондық музыка ---------- */
+  var bgm = document.getElementById("bgm");
+  var musicBtn = document.getElementById("musicBtn");
+  var BASE_VOL = 0.32;
+  var musicWanted = true;
+  try { musicWanted = localStorage.getItem("iqup_music") !== "off"; } catch (e) { /* storage жоқ */ }
+  function setMusicUi() {
+    if (!musicBtn) return;
+    musicBtn.setAttribute("aria-pressed", musicWanted ? "true" : "false");
+    musicBtn.classList.toggle("off", !musicWanted);
+    musicBtn.title = musicWanted ? "Музыканы өшіру" : "Музыканы қосу";
+  }
+  function musicPlay() {
+    if (!bgm || !musicWanted) return;
+    bgm.volume = BASE_VOL;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () { /* браузер рұқсат күтеді — келесі басуда қосылады */ });
+  }
+  function musicPause() { if (bgm) bgm.pause(); }
+  function musicVolume(v) { if (bgm) bgm.volume = v; }
+  if (musicBtn) {
+    musicBtn.addEventListener("click", function () {
+      musicWanted = !musicWanted;
+      try { localStorage.setItem("iqup_music", musicWanted ? "on" : "off"); } catch (e) { /* elide */ }
+      setMusicUi();
+      if (musicWanted) musicPlay(); else musicPause();
+    });
+    setMusicUi();
+  }
+  // кез келген алғашқы басу музыканы іске қосады (браузерлер автоойнатуға рұқсат бермейді)
+  document.addEventListener("pointerdown", function first() { musicPlay(); document.removeEventListener("pointerdown", first); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) musicPause(); else if (musicWanted && bgm && bgm.currentTime > 0) musicPlay(); });
+
   function api(url, body) {
     var opts = { method: body ? "POST" : "GET", headers: { "Accept": "application/json" }, credentials: "same-origin" };
     if (body) {
@@ -53,8 +86,41 @@
     box.appendChild(p); box.appendChild(b); view.appendChild(box);
   }
 
-  function flash(text) {
-    var o = document.createElement("div"); o.className = "feedback";
+  /* ---------- анимациялар ---------- */
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+  // ағымдағы карточка шығып кетеді, содан кейін келесісі кіреді
+  function leave() {
+    var cur = view.firstElementChild;
+    if (!cur || REDUCED) return Promise.resolve();
+    cur.classList.add("leaving");
+    return wait(320);
+  }
+  function stagger(list, step) {
+    Array.prototype.forEach.call(list, function (el, i) { el.style.animationDelay = (120 + i * step) + "ms"; });
+  }
+  // кезең басталар алдында 3-2-1 кері санақ
+  function countdown(stageName) {
+    if (REDUCED) return Promise.resolve();
+    var o = document.createElement("div"); o.className = "countdown";
+    var cap = document.createElement("div"); cap.className = "cd-cap"; cap.textContent = stageName;
+    var num = document.createElement("div"); num.className = "cd-num";
+    o.appendChild(cap); o.appendChild(num); document.body.appendChild(o);
+    var steps = ["3", "2", "1", "Бастадық!"];
+    var p = Promise.resolve();
+    steps.forEach(function (t, i) {
+      p = p.then(function () {
+        num.textContent = t;
+        num.classList.toggle("go", i === steps.length - 1);
+        num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
+        return wait(i === steps.length - 1 ? 650 : 720);
+      });
+    });
+    return p.then(function () { o.classList.add("out"); return wait(250); }).then(function () { o.remove(); });
+  }
+
+  function flash(text, kind) {
+    var o = document.createElement("div"); o.className = "feedback" + (kind ? " " + kind : "");
     var d = document.createElement("div"); d.textContent = text; o.appendChild(d);
     document.body.appendChild(o);
     return new Promise(function (res) { setTimeout(function () { o.remove(); res(); }, 650); });
@@ -70,7 +136,7 @@
 
   function render(st) {
     stopTimer();
-    if (st.phase === "finished") { location.href = st.redirect; return; }
+    if (st.phase === "finished") { musicPause(); location.href = st.redirect; return; }
     setTrack(st.stage);
     view.innerHTML = "";
     if (st.phase === "intro") return renderIntro(st);
@@ -87,7 +153,10 @@
     f(n, "time").textContent = st.time_limit;
     n.querySelector('[data-action="start"]').addEventListener("click", function (ev) {
       ev.currentTarget.disabled = true;
-      api(URLS.ack, { kind: "intro", stage: st.stage }).then(load).catch(function (e) { showError(e.message); });
+      // кері санақ аяқталғанда ғана сервер таймерді іске қосады — уақыт жоғалмайды
+      leave().then(function () { return countdown(st.stage_index + "-кезең · " + st.stage_name); })
+        .then(function () { return api(URLS.ack, { kind: "intro", stage: st.stage }); })
+        .then(load).catch(function (e) { showError(e.message); });
     });
     view.appendChild(n);
     view.querySelector('[data-action="start"]').focus();
@@ -99,7 +168,13 @@
     f(n, "pos").textContent = st.position + " / " + st.count;
     f(n, "text").textContent = st.text;
     if (st.image_url) { var img = f(n, "image"); img.src = st.image_url; img.classList.remove("hidden"); }
-    if (st.audio_url) { var au = f(n, "audio"); au.src = st.audio_url; au.classList.remove("hidden"); }
+    if (st.audio_url) {
+      var au = f(n, "audio"); au.src = st.audio_url; au.classList.remove("hidden");
+      au.addEventListener("play", musicPause);
+      au.addEventListener("pause", musicPlay);
+      au.addEventListener("ended", musicPlay);
+    }
+    musicVolume(BASE_VOL * 0.7);
     var betBox = f(n, "bet");
     if (st.can_bet) betBox.classList.remove("hidden");
     var selected = null;
@@ -113,7 +188,10 @@
       if (busy) return; busy = true; stopTimer();
       view.querySelectorAll("button, input").forEach(function (el) { el.disabled = true; });
       api(URLS.answer, payload())
-        .then(function (res) { return flash(auto || res.timed_out ? "Уақыт бітті" : "Жауап қабылданды ✓"); })
+        .then(function (res) {
+          var late = auto || res.timed_out;
+          return Promise.all([flash(late ? "Уақыт бітті" : "Жауап қабылданды ✓", late ? "late" : "ok"), leave()]);
+        })
         .then(load)
         .catch(function (e) { busy = false; showError(e.message); });
     }
@@ -142,6 +220,7 @@
     }
 
     view.appendChild(n);
+    stagger(view.querySelectorAll(".option"), 70);
     if (input && st.qtype !== "test") input.focus();
 
     // таймер: сервер берген қалған уақыт бойынша
@@ -163,6 +242,7 @@
   }
 
   function renderSummary(st) {
+    musicVolume(BASE_VOL);
     var n = tpl("tplSummary");
     f(n, "eyebrow").textContent = "Кезең қорытындысы";
     f(n, "title").textContent = st.stage_name + ": " + st.correct + " / " + st.count + " дұрыс";
@@ -188,9 +268,11 @@
     btn.textContent = st.final ? "Қорытынды нәтижені көру →" : "Келесі кезеңге өту →";
     btn.addEventListener("click", function () {
       btn.disabled = true;
-      api(URLS.ack, { kind: "summary", stage: st.stage }).then(load).catch(function (e) { showError(e.message); });
+      leave().then(function () { return api(URLS.ack, { kind: "summary", stage: st.stage }); })
+        .then(load).catch(function (e) { showError(e.message); });
     });
     view.appendChild(n);
+    stagger(view.querySelectorAll(".summary-item"), 80);
   }
 
   document.addEventListener("keydown", function (ev) {

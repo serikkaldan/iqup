@@ -2,7 +2,7 @@
 {% block title %}{{ ev.title }} — IQUP{% endblock %}
 {% block content %}
 <section class="page-hero">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container">
     <a class="eyebrow" href="{{ url_for('events') }}">← Сайыстар</a>
     <h1 class="mt-1">{{ ev.title }}</h1>
@@ -15,7 +15,7 @@
       {% if ev.image_url %}<img class="event-hero-img mb-3" src="{{ ev.image_url }}" alt="{{ ev.title }}">{% endif %}
       {% for para in ev.description.split('\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}
     </div>
-    <aside class="card card-ornament">
+    <aside class="card">
       <h3>Сайыс туралы</h3>
       <ul class="facts">
         <li><b>Кімге арналған</b><span>{{ ev.audience }}</span></li>

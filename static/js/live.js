@@ -71,7 +71,7 @@
   }
   function framed(slide) {
     var f = el("div", "s-frame"); var inner = el("div", "s-frame-inner");
-    inner.appendChild(el("div", "s-rosette")); slide.appendChild(f); slide.appendChild(inner); return inner;
+    slide.appendChild(f); slide.appendChild(inner); return inner;
   }
   function logoImg() { var i = el("img"); i.src = root.dataset.logo; i.alt = "IQUP"; return i; }
 
@@ -146,7 +146,7 @@
           box.appendChild(strip(s.questions, s.stage_count, s.time));
           var b = el("div", "s-body"); var ol = el("ul", "s-list");
           s.stages.forEach(function (x) { var li = el("li"); li.appendChild(el("span", null, x.n + ".")); li.append(x.name); ol.appendChild(li); });
-          b.appendChild(ol); box.appendChild(b); box.appendChild(el("div", "s-band")); break;
+          b.appendChild(ol); box.appendChild(b); break;
         case "teams":
           inner = framed(box); c = el("div", "s-center");
           c.appendChild(el("h1", "s-title s-yellow", "Командалармен танысу кезеңі")).style.fontSize = "100px";
@@ -157,7 +157,7 @@
           box.appendChild(strip(s.count, s.index, s.time));
           var body = el("div", "s-body", s.tagline);
           if (s.kind === "final") { body.textContent = s.rules; body.style.fontSize = "46px"; }
-          box.appendChild(body); box.appendChild(el("div", "s-band")); break;
+          box.appendChild(body); break;
         case "question": questionSlide(box, s, false); break;
         case "answer": questionSlide(box, s, true); break;
         case "section":
@@ -166,7 +166,7 @@
         case "stage_mini":
           box.appendChild(el("h2", "s-head", s.stage_name));
           c = el("div", "s-center"); c.appendChild(el("p", "s-title", s.index + "-кезеңнің жауаптары")).style.fontSize = "80px";
-          box.appendChild(c); box.appendChild(el("div", "s-band")); break;
+          box.appendChild(c); break;
         case "break":
           inner = framed(box); c = el("div", "s-center");
           c.appendChild(el("h1", "s-title s-yellow", s.text)).style.fontSize = "120px";

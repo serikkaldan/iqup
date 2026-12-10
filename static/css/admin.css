@@ -59,3 +59,16 @@
 .admin-login .card{width:min(420px,100%);position:relative;z-index:2}
 .admin-login .logo{width:180px;margin:0 auto 18px}
 .qpick .qtext{display:block}.qpick .small{display:block;margin-top:2px}.facts li .actions{justify-content:flex-end}
+@media (max-width:900px){
+  .remote{grid-template-columns:repeat(2,1fr)}
+  .remote .btn{white-space:normal}
+  .sidebar{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .sidebar .group{width:100%;margin:8px 4px 2px}
+  .sidebar a{padding:8px 10px;font-size:.85rem}
+  .sidebar .logo{width:100%}
+  .admin-top h1{font-size:1.4rem}
+  .qpick{grid-template-columns:24px 50px 1fr}
+  .qpick > span:last-child{display:none}
+}
+.logo-preview{width:96px;height:96px;border-radius:18px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;margin-bottom:8px;overflow:hidden}
+.logo-preview img{max-width:100%;max-height:100%;object-fit:contain;padding:6px}

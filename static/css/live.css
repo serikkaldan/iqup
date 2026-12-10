@@ -6,10 +6,9 @@ html,body.live-body{margin:0;height:100%;background:#000;overflow:hidden;cursor:
 .blackout{position:fixed;inset:0;background:#000;z-index:20}
 .hint-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;z-index:30;transition:opacity .6s}
 .hint-bar.fade{opacity:0}
-.s-band{position:absolute;left:0;right:0;bottom:0;height:54px;background:url(../img/ornament-band.svg) repeat-x;background-size:auto 54px;opacity:.9}
-.s-rosette{position:absolute;width:760px;height:760px;right:-200px;bottom:-220px;background:url(../img/ornament-rosette.svg) center/contain no-repeat;opacity:.1}
 .s-frame{position:absolute;inset:0;border:56px solid var(--yellow)}
-.s-frame-inner{position:absolute;inset:56px;border-radius:48px;background:linear-gradient(160deg,#1B6FB8,var(--blue-700) 55%,var(--blue-800));overflow:hidden}
+.s-frame-inner{position:absolute;inset:56px;border-radius:48px;background:radial-gradient(900px 500px at 100% 0%,rgba(47,168,224,.45),transparent 60%),linear-gradient(160deg,#1B6FB8,var(--blue-700) 55%,var(--blue-800));overflow:hidden}
+.slide{background:radial-gradient(1000px 520px at 100% 0%,rgba(47,168,224,.35),transparent 60%),var(--blue-700)}
 .s-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px}
 .s-title{font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;margin:0}
 .s-yellow{color:var(--yellow)}
