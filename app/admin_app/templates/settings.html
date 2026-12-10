@@ -6,9 +6,15 @@
   <div class="card">
     <h3>Ойындағы фондық музыка</h3>
     <p class="muted">Қатысушы ойынды бастағанда музыка ойнайды. Ол оны ойын бетіндегі «Музыка» батырмасымен өшіре алады. Аудио сұрақ ойнап тұрғанда музыка автоматты түрде тоқтайды.</p>
-    {% set current = cfg.get('game_music_url') or default_music %}
-    <audio class="mt-1" controls preload="none" src="{{ current }}"></audio>
-    <p class="small muted mt-1">Қазір: {{ 'жүктелген трек' if cfg.get('game_music_url') else 'бастапқы IQUP әуені (түпнұсқа, авторлық құқық мәселесі жоқ)' }}</p>
+    {% if cfg.get('game_music_url') %}
+    <p class="small muted mt-1">Қазір: <b>өзіңіз жүктеген трек</b> (барлық кезеңде ойнайды)</p>
+    <audio class="mt-1" controls preload="none" src="{{ cfg.get('game_music_url') }}"></audio>
+    {% else %}
+    <p class="small muted mt-1">Қазір: <b>IQUP плейлисті</b>. Кезең кіріспесі мен қорытындысында «шоу» әуендері, сұрақ кезінде «ойлану» әуендері кезекпен ойнайды.</p>
+    <ul class="track-list">
+      {% for name, url in tracks %}<li><span>{{ name }}</span><audio controls preload="none" src="{{ url }}"></audio></li>{% endfor %}
+    </ul>
+    {% endif %}
     <form method="post" class="actions mt-2">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="music_toggle">
       <label class="check"><input type="checkbox" name="enabled" value="1" {{ 'checked' if cfg.get('game_music_enabled', '1') == '1' }}> Ойында музыка қосулы</label>
@@ -24,9 +30,9 @@
       <p class="small muted">Тек лицензиясы бар немесе өзіңізге тиесілі музыканы қолданыңыз.</p>
     </form>
     {% if cfg.get('game_music_url') %}
-    <form method="post" class="mt-2" data-confirm="Бастапқы әуенге қайтарасыз ба?">
+    <form method="post" class="mt-2" data-confirm="IQUP плейлистіне қайтарасыз ба?">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="music_reset">
-      <button class="btn btn-outline btn-sm" type="submit">Бастапқы әуенге қайтару</button>
+      <button class="btn btn-outline btn-sm" type="submit">IQUP плейлистіне қайтару</button>
     </form>
     {% endif %}
   </div>

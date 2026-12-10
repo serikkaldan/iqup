@@ -10,6 +10,10 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from . import db
 from .scoring import DIFFICULTIES, level_info
 
+# Ойын музыкасы: кезең кіріспесі/қорытындысы — «шоу» әуендері, сұрақ кезінде — «ойлану» әуендері
+MUSIC_SHOW = ["show-1-opening-theme", "show-2-game-show", "show-3-quiz-master", "show-4-game-music", "show-5-gaming-music"]
+MUSIC_THINK = ["think-1-thinking-time", "think-2-thinking-time", "think-3-timer-loop"]
+
 KZ_TZ = timezone(timedelta(hours=5))
 MONTHS = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде",
           "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"]

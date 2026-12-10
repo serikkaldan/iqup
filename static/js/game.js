@@ -12,13 +12,43 @@
   var timerHandle = null;
   var busy = false;
 
-  /* ---------- фондық музыка ---------- */
+  /* ---------- фондық музыка: «шоу» (кіріспе/қорытынды) және «ойлану» (сұрақ) плейлистері ---------- */
   var bgm = document.getElementById("bgm");
   var musicBtn = document.getElementById("musicBtn");
-  var BASE_VOL = 0.32;
+  var BASE_VOL = 0.35;
   var musicWanted = true;
   try { musicWanted = localStorage.getItem("iqup_music") !== "off"; } catch (e) { /* storage жоқ */ }
-  function setMusicUi() {
+  function list(attr) { return bgm && bgm.dataset[attr] ? bgm.dataset[attr].split(",").filter(Boolean) : []; }
+  var custom = bgm ? (bgm.dataset.custom || "") : "";
+  var pools = { show: list("show"), think: list("think") };
+  var idx = { show: Math.floor(Math.random() * 5), think: Math.floor(Math.random() * 3) };
+  var mood = "show", targetVol = BASE_VOL, fadeHandle = null, started = false;
+
+  function nextSrc(m) {
+    if (custom) return custom;
+    var p = pools[m]; if (!p.length) return "";
+    idx[m] = (idx[m] + 1) % p.length;
+    return p[idx[m]];
+  }
+  function fadeTo(vol, ms, done) {
+    if (!bgm) return;
+    if (fadeHandle) clearInterval(fadeHandle);
+    var from = bgm.volume, t0 = Date.now();
+    fadeHandle = setInterval(function () {
+      var k = Math.min(1, (Date.now() - t0) / ms);
+      bgm.volume = Math.max(0, Math.min(1, from + (vol - from) * k));
+      if (k >= 1) { clearInterval(fadeHandle); fadeHandle = null; if (done) done(); }
+    }, 40);
+  }
+  function startSrc(src) {
+    if (!src) return;
+    bgm.src = src; bgm.loop = !!custom; bgm.volume = 0;
+    var p = bgm.play();
+    if (p && p.catch) p.catch(function () { started = false; });
+    started = true;
+    fadeTo(targetVol, 700);
+  }
+  function setUi() {
     if (!musicBtn) return;
     musicBtn.setAttribute("aria-pressed", musicWanted ? "true" : "false");
     musicBtn.classList.toggle("off", !musicWanted);
@@ -26,24 +56,33 @@
   }
   function musicPlay() {
     if (!bgm || !musicWanted) return;
-    bgm.volume = BASE_VOL;
-    var p = bgm.play();
-    if (p && p.catch) p.catch(function () { /* браузер рұқсат күтеді — келесі басуда қосылады */ });
+    if (!started || !bgm.src) { startSrc(nextSrc(mood)); return; }
+    var p = bgm.play(); if (p && p.catch) p.catch(function () {});
+    fadeTo(targetVol, 400);
   }
-  function musicPause() { if (bgm) bgm.pause(); }
-  function musicVolume(v) { if (bgm) bgm.volume = v; }
+  function musicPause() { if (bgm) { if (fadeHandle) clearInterval(fadeHandle); bgm.pause(); } }
+  var switching = false;
+  function musicVolume(v) { targetVol = v; if (bgm && !bgm.paused && !switching) fadeTo(v, 400); }
+  // кезең ауысқанда әуен түрін ауыстыру (бір түр ішінде трек жалғаса береді)
+  function musicMood(m) {
+    if (!bgm || m === mood) return;
+    mood = m;
+    if (custom || !musicWanted || bgm.paused) { started = started && !!custom; return; }
+    switching = true;
+    fadeTo(0, 450, function () { switching = false; startSrc(nextSrc(m)); });
+  }
+  if (bgm) bgm.addEventListener("ended", function () { if (musicWanted) startSrc(nextSrc(mood)); });
   if (musicBtn) {
     musicBtn.addEventListener("click", function () {
       musicWanted = !musicWanted;
       try { localStorage.setItem("iqup_music", musicWanted ? "on" : "off"); } catch (e) { /* elide */ }
-      setMusicUi();
+      setUi();
       if (musicWanted) musicPlay(); else musicPause();
     });
-    setMusicUi();
+    setUi();
   }
-  // кез келген алғашқы басу музыканы іске қосады (браузерлер автоойнатуға рұқсат бермейді)
   document.addEventListener("pointerdown", function first() { musicPlay(); document.removeEventListener("pointerdown", first); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) musicPause(); else if (musicWanted && bgm && bgm.currentTime > 0) musicPlay(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) musicPause(); else if (musicWanted && started) musicPlay(); });
 
   function api(url, body) {
     var opts = { method: body ? "POST" : "GET", headers: { "Accept": "application/json" }, credentials: "same-origin" };
@@ -145,6 +184,7 @@
   }
 
   function renderIntro(st) {
+    musicMood("show"); musicVolume(BASE_VOL);
     var n = tpl("tplIntro");
     f(n, "eyebrow").textContent = st.stage_index + "-кезең / " + st.stage_total;
     f(n, "name").textContent = st.stage_name;
@@ -174,7 +214,8 @@
       au.addEventListener("pause", musicPlay);
       au.addEventListener("ended", musicPlay);
     }
-    musicVolume(BASE_VOL * 0.7);
+    musicMood("think");
+    musicVolume(BASE_VOL * 0.75);
     var betBox = f(n, "bet");
     if (st.can_bet) betBox.classList.remove("hidden");
     var selected = null;
@@ -242,6 +283,7 @@
   }
 
   function renderSummary(st) {
+    musicMood("show");
     musicVolume(BASE_VOL);
     var n = tpl("tplSummary");
     f(n, "eyebrow").textContent = "Кезең қорытындысы";
