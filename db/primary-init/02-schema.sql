@@ -58,7 +58,7 @@ CREATE TABLE schema_migrations (
     id          VARCHAR(80) PRIMARY KEY,
     applied_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-INSERT INTO schema_migrations (id) VALUES ('001_security'), ('002_site_settings'), ('003_university_profile');
+INSERT INTO schema_migrations (id) VALUES ('001_security'), ('002_site_settings'), ('003_university_profile'), ('004_news'), ('005_official_names');
 
 -- ---------- Университетке қосылу өтінімдері (админ растайды) ----------
 CREATE TABLE university_requests (
@@ -185,6 +185,22 @@ CREATE TABLE events (
     is_published  BOOLEAN NOT NULL DEFAULT true,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---------- Жаңалықтар (өткен оффлайн сайыстар туралы, әкімші жариялайды) ----------
+CREATE TABLE IF NOT EXISTS news (
+    id            BIGSERIAL PRIMARY KEY,
+    slug          VARCHAR(140) UNIQUE NOT NULL CHECK (slug ~ '^[a-z0-9-]+$'),
+    title         VARCHAR(160) NOT NULL,
+    summary       VARCHAR(300) NOT NULL,
+    body          TEXT         NOT NULL DEFAULT '',
+    cover_url     TEXT,
+    gallery       TEXT[]       NOT NULL DEFAULT '{}',
+    event_id      BIGINT REFERENCES events(id) ON DELETE SET NULL,
+    happened_on   DATE,
+    is_published  BOOLEAN      NOT NULL DEFAULT true,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS news_published_idx ON news (is_published, happened_on DESC NULLS LAST, id DESC);
 
 -- ---------- Кері байланыс сауалнамасы (Lab 11: survey_responses) ----------
 CREATE TABLE survey_responses (

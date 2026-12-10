@@ -9,7 +9,7 @@ from pathlib import Path
 from flask import Response, abort, flash, redirect, render_template, request, url_for
 from psycopg2 import errors as pg_errors
 
-from iqup_common import db
+from iqup_common import db, web
 
 IMAGE_EXT = {"jpg", "jpeg", "png", "webp", "gif"}
 AUDIO_EXT = {"mp3", "ogg", "wav", "m4a", "mp4", "webm"}
@@ -46,6 +46,18 @@ def _save_upload(file, allowed, media_dir):
     name = f"{uuid.uuid4().hex}.{ext}"
     file.save(Path(media_dir) / name)
     return f"/media/{name}"
+
+
+_TRANSLIT = dict(zip("абвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюя",
+                     ["a","b","v","g","g","d","e","e","zh","z","i","i","k","q","l","m","n","n","o","o","p","r","s","t",
+                      "u","u","u","f","h","h","ts","ch","sh","sh","","y","i","","e","iu","ia"]))
+
+
+def slugify(text):
+    """Кириллица тақырыпты URL-ге жарамды латын slug-қа айналдыру."""
+    out = "".join(_TRANSLIT.get(ch, ch) for ch in (text or "").lower())
+    out = re.sub(r"[^a-z0-9]+", "-", out).strip("-")
+    return out[:120] or f"news-{uuid.uuid4().hex[:8]}"
 
 
 def _question_from_form(f):
@@ -325,6 +337,76 @@ def register(app, admin_required, current_admin, csv_response, media_dir):
             return redirect(url_for("events_admin"))
         return render_template("event_form.html", ev=ev or {"is_published": True})
 
+    # ---------------------------------------------------------------- жаңалықтар (өткен оффлайн сайыстар)
+    @app.get("/news")
+    @admin_required
+    def news_admin():
+        rows = db.query("""SELECT n.*, e.title AS event_title, cardinality(n.gallery) AS photos
+                           FROM news n LEFT JOIN events e ON e.id = n.event_id
+                           ORDER BY n.happened_on DESC NULLS LAST, n.id DESC""")
+        return render_template("news.html", rows=rows)
+
+    @app.route("/news/new", methods=["GET", "POST"])
+    @app.route("/news/<int:nid>/edit", methods=["GET", "POST"])
+    @admin_required
+    def news_edit(nid=None):
+        item = db.query("SELECT * FROM news WHERE id = %s", (nid,), one=True) if nid else None
+        if nid and not item:
+            abort(404)
+        events = db.query("SELECT id, title FROM events ORDER BY event_date DESC NULLS LAST, id DESC")
+        if request.method == "POST":
+            f = request.form
+            data = {
+                "title": f.get("title", "").strip()[:160], "summary": f.get("summary", "").strip()[:300],
+                "body": f.get("body", "").strip(), "slug": (f.get("slug", "").strip().lower() or slugify(f.get("title", "")))[:140],
+                "happened_on": f.get("happened_on") or None, "event_id": f.get("event_id", type=int),
+                "is_published": f.get("is_published") == "1",
+            }
+            gallery = [g for g in (item["gallery"] if item else []) if g not in f.getlist("remove_gallery")]
+            cover = item["cover_url"] if item else None
+            try:
+                new_cover = _save_upload(request.files.get("cover_file"), IMAGE_EXT, media_dir)
+                files = [x for x in request.files.getlist("gallery_files") if x and x.filename][:30]
+                gallery += [u for u in (_save_upload(x, IMAGE_EXT, media_dir) for x in files) if u]
+            except ValueError as exc:
+                flash(str(exc), "danger")
+                return render_template("news_form.html", item={**(item or {}), **data, "gallery": gallery}, events=events)
+            if new_cover:
+                cover = new_cover
+            if f.get("remove_cover") == "1":
+                cover = None
+            if not cover and gallery:  # мұқаба таңдалмаса, галереяның алғашқы суреті
+                cover = gallery[0]
+            errs = [m for k, m in (("title", "Тақырып"), ("summary", "Қысқаша мазмұны")) if not data[k]]
+            if not re.match(r"^[a-z0-9-]+$", data["slug"] or ""):
+                errs.append("Slug (латынша)")
+            if errs:
+                flash("Толтырыңыз: " + ", ".join(errs), "danger")
+                return render_template("news_form.html", item={**(item or {}), **data, "gallery": gallery,
+                                                               "cover_url": cover}, events=events)
+            data.update(cover_url=cover, gallery=gallery)
+            cols = list(data)
+            try:
+                if nid:
+                    db.query("UPDATE news SET " + ", ".join(f"{c}=%s" for c in cols) + " WHERE id=%s",
+                             [data[c] for c in cols] + [nid])
+                else:
+                    db.query("INSERT INTO news (" + ", ".join(cols) + ") VALUES (" + ", ".join(["%s"] * len(cols)) + ")",
+                             [data[c] for c in cols])
+            except pg_errors.UniqueViolation:
+                flash("Мұндай slug бар, басқасын жазыңыз.", "danger")
+                return render_template("news_form.html", item={**(item or {}), **data}, events=events)
+            flash("Жаңалық сақталды.", "success")
+            return redirect(url_for("news_admin"))
+        return render_template("news_form.html", item=item or {"is_published": True, "gallery": []}, events=events)
+
+    @app.post("/news/<int:nid>/delete")
+    @admin_required
+    def news_delete(nid):
+        db.query("DELETE FROM news WHERE id = %s", (nid,))
+        flash("Жаңалық өшірілді.", "info")
+        return redirect(url_for("news_admin"))
+
     @app.post("/events/<int:eid>/delete")
     @admin_required
     def event_delete(eid):
@@ -423,14 +505,15 @@ def register(app, admin_required, current_admin, csv_response, media_dir):
                     flash("Файл таңдаңыз.", "warning")
             elif action == "music_reset":
                 _set_setting("game_music_url", None)
-                flash("Бастапқы IQUP әуені қайтарылды.", "success")
+                flash("IQUP плейлисті қайтарылды.", "success")
             elif action == "music_toggle":
                 _set_setting("game_music_enabled", "1" if request.form.get("enabled") == "1" else "0")
                 flash("Сақталды.", "success")
             return redirect(url_for("settings"))
         cfg = db.get_settings()
         return render_template("settings.html", cfg=cfg,
-                               default_music=url_for("static", filename="media/game-music.mp3"))
+                               tracks=[(n, url_for("static", filename=f"media/music/{n}.mp3"))
+                                       for n in web.MUSIC_SHOW + web.MUSIC_THINK])
 
     # ---------------------------------------------------------------- университет беті (сипаттама, логотип)
     LOGO_EXT = {"png", "jpg", "jpeg", "webp"}  # SVG әдейі рұқсат етілмейді: ішінде скрипт болуы мүмкін

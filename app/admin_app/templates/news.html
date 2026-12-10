@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Жаңалықтар{% endblock %}
+{% block content %}
+<div class="admin-top"><div><div class="crumbs">Сайт мазмұны</div><h1>Жаңалықтар</h1></div><a class="btn btn-yellow" href="{{ url_for('news_edit') }}">+ Жаңалық қосу</a></div>
+<p class="muted">Өткен оффлайн сайыстар туралы жаңалықтар мен фотосуреттер. Қатысушылар сайтында «Сайыстар» бөлімінде және басты бетте көрсетіледі.</p>
+{% if rows %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>Тақырып</th><th>Күні</th><th class="num">Фото</th><th>Жарияланған</th><th></th></tr></thead>
+  <tbody>{% for n in rows %}<tr>
+    <td>{% if n.cover_url %}<img class="thumb" src="{{ n.cover_url }}" alt="">{% endif %}</td>
+    <td><b>{{ n.title }}</b><div class="small muted">{{ n.summary[:110] }}</div>{% if n.event_title %}<div class="small">Сайыс: {{ n.event_title }}</div>{% endif %}</td>
+    <td class="small">{{ n.happened_on|date if n.happened_on else n.created_at|dt }}</td>
+    <td class="num">{{ n.photos }}</td>
+    <td>{% if n.is_published %}<span class="status approved">иә</span>{% else %}<span class="status pending">жасырын</span>{% endif %}</td>
+    <td><div class="actions"><a class="btn btn-outline btn-sm" href="{{ url_for('news_edit', nid=n.id) }}">Өңдеу</a>
+      <form method="post" action="{{ url_for('news_delete', nid=n.id) }}" data-confirm="Жаңалықты өшіресіз бе?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm" type="submit">Жою</button></form></div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="empty">Жаңалық әлі жоқ. «+ Жаңалық қосу» батырмасын басыңыз.</div>{% endif %}
+{% endblock %}

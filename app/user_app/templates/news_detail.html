@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_news.html" import news_card %}
+{% block title %}{{ item.title }} — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <a class="back-link" href="{{ url_for('events') }}">← Барлық жаңалықтар</a>
+    <h1>{{ item.title }}</h1>
+    <p>{{ (item.happened_on or item.created_at)|date }}{% if item.event_title %}, <a class="link-light" href="{{ url_for('event_detail', slug=item.event_slug) }}">{{ item.event_title }}</a>{% endif %}</p>
+  </div>
+</section>
+<div class="container page-body">
+  <article class="prose">
+    {% if item.cover_url %}<img class="news-hero-img" src="{{ item.cover_url }}" alt="{{ item.title }}">{% endif %}
+    <p><b>{{ item.summary }}</b></p>
+    {% for para in item.body.split('\n') if para.strip() %}<p>{{ para }}</p>{% endfor %}
+  </article>
+  {% if item.gallery %}
+  <h2 class="mt-4">Фотосуреттер</h2>
+  <div class="photo-grid">
+    {% for g in item.gallery %}<a href="{{ g }}" target="_blank" rel="noopener"><img src="{{ g }}" alt="{{ item.title }}, {{ loop.index }}-сурет" loading="lazy"></a>{% endfor %}
+  </div>
+  {% endif %}
+  {% if more %}
+  <h2 class="mt-4">Басқа жаңалықтар</h2>
+  <div class="news-list mt-2">{% for n in more %}{{ news_card(n) }}{% endfor %}</div>
+  {% endif %}
+</div>
+{% endblock %}

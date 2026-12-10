@@ -1,0 +1,10 @@
+{% macro news_card(n) -%}
+<a class="news-card" href="{{ url_for('news_detail', slug=n.slug) }}">
+  <div class="cover">{% if n.cover_url %}<img src="{{ n.cover_url }}" alt="" loading="lazy">{% endif %}</div>
+  <div class="body">
+    <time>{{ (n.happened_on or n.created_at)|date }}</time>
+    <h3>{{ n.title }}</h3>
+    <p>{{ n.summary }}</p>
+  </div>
+</a>
+{%- endmacro %}

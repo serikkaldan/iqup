@@ -5,7 +5,7 @@ BEGIN;
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('enu', 'ЕНУ', 'Л.Н. Гумилев атындағы Еуразия ұлттық университеті', 1);
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('mnu', 'МНУ', 'Maqsut Narikbayev University', 2);
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('kazatu', 'ҚазАТЗУ', 'С. Сейфуллин атындағы Қазақ агротехникалық зерттеу университеті', 3);
-INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('tau', 'TAU Astana', 'TAU Astana', 4);
+INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('tau', 'TAU', 'Тұран-Астана университеті', 4);
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('aitu', 'AITU', 'Astana IT University', 5);
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('amu', 'AMU', 'Астана медицина университеті', 6);
 INSERT INTO universities (code, short_name, full_name, sort_order) VALUES ('aiu', 'AIU', 'Астана халықаралық университеті', 7);
@@ -20,8 +20,8 @@ UPDATE universities SET founded = 1994, website = 'https://mnu.kz',
 UPDATE universities SET founded = 1957, website = 'https://kazatu.edu.kz',
   description = 'С. Сейфуллин атындағы Қазақ агротехникалық зерттеу университеті — аграрлық ғылым, ветеринария, инженерия және ақпараттық технологиялар бағытындағы зерттеу университеті.'
   WHERE code = 'kazatu' AND description IS NULL;
-UPDATE universities SET
-  description = 'TAU Astana — Астанадағы көпсалалы университет: экономика, құқық, ақпараттық технологиялар және гуманитарлық бағыттар.'
+UPDATE universities SET founded = 1998, website = 'https://tau-edu.kz',
+  description = 'Тұран-Астана университеті — 1998 жылы құрылған жеке университет: гуманитарлық-экономикалық бағыттар, дизайн, қызмет көрсету және туризм.'
   WHERE code = 'tau' AND description IS NULL;
 UPDATE universities SET founded = 2019, website = 'https://astanait.edu.kz',
   description = 'Astana IT University — ақпараттық технологиялар, киберқауіпсіздік, деректер ғылымы және цифрлық медиа бойынша мамандар даярлайтын университет.'
@@ -29,7 +29,7 @@ UPDATE universities SET founded = 2019, website = 'https://astanait.edu.kz',
 UPDATE universities SET founded = 1964, website = 'https://amu.edu.kz',
   description = 'Астана медицина университеті — дәрігерлер, фармацевтер және қоғамдық денсаулық сақтау мамандарын даярлайтын медициналық университет.'
   WHERE code = 'amu' AND description IS NULL;
-UPDATE universities SET
+UPDATE universities SET website = 'https://aiu.kz',
   description = 'Астана халықаралық университеті — халықаралық қатынастар, құқық, педагогика, экономика және IT бағыттары бар көпсалалы университет.'
   WHERE code = 'aiu' AND description IS NULL;
 
@@ -159,3 +159,15 @@ Quizizz — тест форматы мықты, бірақ ашық жауап/�
 Дәстүрлі оффлайн квиз клубтары — атмосфера жақсы, бірақ сайыстар арасында цифрлық қатысу мен статистика жоқ.', '', '', 'build', '');
 
 COMMIT;
+
+-- Жаңалықтар
+INSERT INTO news (slug, title, summary, body, cover_url, gallery, event_id)
+SELECT 'iqup-oflain-saiys-korinister', 'IQUP оффлайн сайысынан көріністер',
+       'Астана университеттері студенттерінің IQUP интеллектуалды сайысынан фотосуреттер.',
+       'Университет командалары бір залда бес кезеңнен тұратын интеллектуалды сайыста бақ сынады.' || chr(10) ||
+       'Келесі сайыстардың жаңалықтары мен фотосуреттері осы бөлімде жарияланады.',
+       '/static/img/gallery/iqup-1.jpg',
+       ARRAY['/static/img/gallery/iqup-2.jpg','/static/img/gallery/iqup-3.jpg','/static/img/gallery/iqup-4.jpg',
+             '/static/img/gallery/iqup-5.jpg','/static/img/gallery/iqup-6.jpg','/static/img/gallery/iqup-7.jpg'],
+       (SELECT id FROM events WHERE slug = 'qalalyq-intellektualdy-saiys')
+WHERE NOT EXISTS (SELECT 1 FROM news);

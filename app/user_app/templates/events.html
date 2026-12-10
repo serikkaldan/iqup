@@ -1,25 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Сайыстар — IQUP{% endblock %}
+{% from "_news.html" import news_card %}
+{% block title %}Сайыстар мен жаңалықтар — IQUP{% endblock %}
 {% block content %}
 <section class="page-hero">
-
   <div class="container">
-    <span class="eyebrow">Каталог</span>
-    <h1>IQUP сайыстары</h1>
-    <p>Өткен және жоспарланған оффлайн сайыстар мен онлайн форматтар.</p>
+    <h1>Сайыстар мен жаңалықтар</h1>
+    <p>Өткен оффлайн сайыстардың жаңалықтары мен фотосуреттері және алдағы сайыстар.</p>
   </div>
 </section>
 <div class="container page-body">
+  <h2>Жаңалықтар</h2>
+  {% if news %}
+  <div class="news-list mt-2">{% for n in news %}{{ news_card(n) }}{% endfor %}</div>
+  {% else %}<div class="empty">Жаңалықтар жақында жарияланады.</div>{% endif %}
+
+  <h2 class="mt-4">Сайыстар</h2>
   {% if events %}
-  <div class="grid grid-2">
+  <div class="grid grid-2 mt-2">
     {% for e in events %}
     <a class="event-card" href="{{ url_for('event_detail', slug=e.slug) }}">
-      {% if e.image_url %}<img src="{{ e.image_url }}" alt="{{ e.title }}" loading="lazy">{% endif %}
+      {% if e.image_url %}<img src="{{ e.image_url }}" alt="" loading="lazy">{% endif %}
       <div class="body">
         <div class="stage-meta"><span class="chip">{{ e.format }}</span>{% if e.event_date %}<span class="chip chip-yellow">{{ e.event_date|date }}</span>{% endif %}</div>
         <h3 class="mb-0">{{ e.title }}</h3>
         <p>{{ e.summary }}</p>
-        <span class="more">Толығырақ →</span>
+        <span class="more">Толығырақ</span>
       </div>
     </a>
     {% endfor %}
