@@ -34,7 +34,7 @@ def register_common(app):
         level_info=level_info,
         DIFFICULTIES=DIFFICULTIES,
         instance_name=os.getenv("HOSTNAME", "local"),
-        github_url=os.getenv("GITHUB_URL", "https://github.com/serikkaldan/iqup"),
+        instagram_url=os.getenv("INSTAGRAM_URL", "https://www.instagram.com/serik_qaldan/"),
     )
 
     @app.context_processor

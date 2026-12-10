@@ -11,7 +11,11 @@ CREATE TABLE universities (
     full_name   VARCHAR(200) NOT NULL,
     city        VARCHAR(60)  NOT NULL DEFAULT 'Астана',
     is_active   BOOLEAN      NOT NULL DEFAULT true,
-    sort_order  SMALLINT     NOT NULL DEFAULT 0
+    sort_order  SMALLINT     NOT NULL DEFAULT 0,
+    description TEXT,
+    founded     SMALLINT     CHECK (founded BETWEEN 1800 AND 2100),
+    website     VARCHAR(200),
+    logo_url    VARCHAR(300)
 );
 
 -- ---------- Пайдаланушылар (қатысушылар + әкімшілер) ----------
@@ -28,6 +32,33 @@ CREATE TABLE users (
     last_login_at  TIMESTAMPTZ
 );
 CREATE INDEX users_university_idx ON users(university_id);
+
+-- ---------- Кіру әрекеттері (brute-force қорғанысы) ----------
+CREATE TABLE auth_attempts (
+    id          BIGSERIAL PRIMARY KEY,
+    kind        VARCHAR(12)  NOT NULL CHECK (kind IN ('login','admin','register')),
+    email       VARCHAR(160) NOT NULL DEFAULT '',
+    ip          VARCHAR(45)  NOT NULL,
+    success     BOOLEAN      NOT NULL,
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX auth_attempts_email_idx ON auth_attempts(kind, email, created_at);
+CREATE INDEX auth_attempts_ip_idx ON auth_attempts(kind, ip, created_at);
+
+-- ---------- Сайт баптаулары (ойын музыкасы т.б.) ----------
+CREATE TABLE site_settings (
+    key         VARCHAR(60) PRIMARY KEY,
+    value       TEXT,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO site_settings (key, value) VALUES ('game_music_url', NULL), ('game_music_enabled', '1');
+
+-- ---------- Миграциялар (жаңа орнатуда бәрі орындалған деп белгіленеді) ----------
+CREATE TABLE schema_migrations (
+    id          VARCHAR(80) PRIMARY KEY,
+    applied_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO schema_migrations (id) VALUES ('001_security'), ('002_site_settings'), ('003_university_profile');
 
 -- ---------- Университетке қосылу өтінімдері (админ растайды) ----------
 CREATE TABLE university_requests (
@@ -267,7 +298,7 @@ WHERE u.is_active;
 -- университет қосылғанда uni_<code> схемасы мен көріністері автоматты жасалады.
 -- =====================================================================
 CREATE OR REPLACE FUNCTION create_university_schema(p_code text) RETURNS void
-LANGUAGE plpgsql AS $fn$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $fn$
 DECLARE
     sch text := 'uni_' || p_code;
 BEGIN
@@ -290,6 +321,11 @@ BEGIN
         FROM public.university_requests r JOIN public.users s ON s.id = r.user_id
         JOIN public.universities u ON u.id = r.university_id
         WHERE u.code = %L$v$, sch, p_code);
+    -- қосымшаның шектеулі рөлі бар болса, оқуға рұқсат беру
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_setting('iqup.app_role', true)) THEN
+        EXECUTE format('GRANT USAGE ON SCHEMA %I TO %I', sch, current_setting('iqup.app_role'));
+        EXECUTE format('GRANT SELECT ON ALL TABLES IN SCHEMA %I TO %I', sch, current_setting('iqup.app_role'));
+    END IF;
 END $fn$;
 
 CREATE OR REPLACE FUNCTION universities_after_insert() RETURNS trigger

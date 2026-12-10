@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_uni.html" import uni_logo %}
+{% block title %}{{ uni.short_name }} — IQUP{% endblock %}
+{% block content %}
+<section class="page-hero uni-hero">
+  <div class="container">
+    <a class="back-link" href="{{ url_for('rating') }}">← Рейтингке оралу</a>
+    <div class="uni-head">
+      {{ uni_logo(uni, 'xl') }}
+      <div>
+        <span class="eyebrow">Рейтингте {{ position }}-орын · {{ total }} университеттің ішінде</span>
+        <h1>{{ uni.short_name }}</h1>
+        <p class="uni-full">{{ uni.full_name }}</p>
+        <div class="uni-facts">
+          <span>📍 {{ uni.city }}</span>
+          {% if uni.founded %}<span>Құрылған жылы: {{ uni.founded }}</span>{% endif %}
+          {% if uni.website %}<a href="{{ uni.website }}" rel="noopener nofollow" target="_blank">{{ uni.website|replace('https://','')|replace('http://','') }} ↗</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container page-body">
+  <div class="uni-layout">
+    <div>
+      <div class="card">
+        <h3>Университет туралы</h3>
+        <p class="mb-0">{{ uni.description or 'Бұл университет туралы ақпарат жақында қосылады.' }}</p>
+      </div>
+
+      <div class="stats uni-stats mt-3">
+        <div class="stat"><b>{{ uni.rating_points }}</b><span>рейтинг ұпайы</span></div>
+        <div class="stat"><b>{{ uni.students }}</b><span>расталған студент</span></div>
+        <div class="stat"><b>{{ uni.games }}</b><span>ойнаған ойын</span></div>
+        <div class="stat"><b>{{ [uni.accuracy or 0, 0]|max }}%</b><span>дұрыс жауап</span></div>
+      </div>
+
+      <h2 class="mt-4">Команда мүшелері</h2>
+      {% if players %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>#</th><th>Қатысушы</th><th class="num hide-sm">Ойын</th><th class="num">Рейтинг</th></tr></thead>
+        <tbody>
+        {% for p in players %}<tr>
+          <td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td>
+          <td><b>{{ p.full_name }}</b> <span class="chip">{{ level_info(p.rating).name }}</span></td>
+          <td class="num hide-sm">{{ p.games }}</td>
+          <td class="num"><b>{{ p.rating }}</b></td>
+        </tr>{% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<div class="empty">Командада әзірге расталған студент жоқ. Бірінші болыңыз!</div>{% endif %}
+    </div>
+
+    <aside class="card join-card" id="join">
+      <h3>{{ uni.short_name }} командасы</h3>
+      {% if join_state == 'member' %}
+        <p class="join-ok">✓ Сіз осы команданың мүшесісіз. Әр ойыныңыздың нәтижесі {{ uni.short_name }} рейтингіне қосылады.</p>
+        <a class="btn btn-yellow btn-block" href="{{ url_for('play') }}">Ойнау</a>
+      {% elif join_state == 'pending' %}
+        <p>Өтініміңіз әкімшіге жіберілді және қаралуда. Расталғанда ұпайларыңыз команда рейтингіне қосылады.</p>
+        <form method="post" action="{{ url_for('cancel_university_request') }}" data-confirm="Өтінімді қайтарып аласыз ба?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline btn-block" type="submit">Өтінімді қайтарып алу</button>
+        </form>
+      {% elif join_state == 'pending_other' %}
+        <p>Сізде {{ pending_uni }} командасына жіберілген өтінім бар. Алдымен оны қайтарып алыңыз, содан кейін осы командаға қосыла аласыз.</p>
+        <a class="btn btn-outline btn-block" href="{{ url_for('profile') }}">Профильге өту</a>
+      {% elif join_state == 'can_join' %}
+        <p>Осы университеттің студентісіз бе? Командаға қосылыңыз: әкімші растағаннан кейін ұпайларыңыз {{ uni.short_name }} рейтингіне қосылады.</p>
+        <form method="post" action="{{ url_for('request_university') }}" class="form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="university_id" value="{{ uni.id }}">
+          <input type="hidden" name="back" value="{{ uni.code }}">
+          <div class="field">
+            <label for="note">Факультет, курс (міндетті емес)</label>
+            <input class="input" id="note" name="student_note" maxlength="200" placeholder="Мысалы: Тарих, 2 курс">
+          </div>
+          <button class="btn btn-yellow btn-block btn-lg" type="submit">Командаға қосылу</button>
+        </form>
+      {% else %}
+        <p>Командаға қосылу үшін сайтқа тіркеліңіз немесе кіріңіз.</p>
+        <a class="btn btn-yellow btn-block btn-lg" href="{{ url_for('register', uni=uni.code) }}">Тіркеліп, командаға қосылу</a>
+        <a class="btn btn-outline btn-block mt-2" href="{{ url_for('login', next=url_for('university_page', code=uni.code)) }}">Кіру</a>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

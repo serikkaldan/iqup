@@ -15,12 +15,34 @@ IMAGE_EXT = {"jpg", "jpeg", "png", "webp", "gif"}
 AUDIO_EXT = {"mp3", "ogg", "wav", "m4a", "mp4", "webm"}
 
 
+SIGNATURES = {
+    "jpg": [b"\xff\xd8\xff"], "jpeg": [b"\xff\xd8\xff"], "png": [b"\x89PNG\r\n\x1a\n"],
+    "gif": [b"GIF87a", b"GIF89a"], "webp": [b"RIFF"], "mp3": [b"ID3", b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"],
+    "ogg": [b"OggS"], "wav": [b"RIFF"], "webm": [b"\x1a\x45\xdf\xa3"],
+}
+
+
+def _content_ok(ext, head):
+    """Файлдың нақты мазмұнын тексеру: кеңейтімі өзгертілген зиянды файлды өткізбеу."""
+    if ext in ("m4a", "mp4"):
+        return head[4:8] == b"ftyp"
+    if ext == "webp":
+        return head.startswith(b"RIFF") and head[8:12] == b"WEBP"
+    if ext == "wav":
+        return head.startswith(b"RIFF") and head[8:12] == b"WAVE"
+    return any(head.startswith(sig) for sig in SIGNATURES.get(ext, []))
+
+
 def _save_upload(file, allowed, media_dir):
     if not file or not file.filename:
         return None
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     if ext not in allowed:
         raise ValueError(f"Файл түрі рұқсат етілмеген: .{ext}")
+    head = file.stream.read(16)
+    file.stream.seek(0)
+    if not _content_ok(ext, head):
+        raise ValueError("Файлдың мазмұны оның түріне сәйкес емес.")
     name = f"{uuid.uuid4().hex}.{ext}"
     file.save(Path(media_dir) / name)
     return f"/media/{name}"
@@ -375,6 +397,72 @@ def register(app, admin_required, current_admin, csv_response, media_dir):
         db.query("DELETE FROM survey_responses WHERE id = %s", (sid,))
         flash("Жауап өшірілді.", "info")
         return redirect(request.referrer or url_for("survey"))
+
+    # ---------------------------------------------------------------- сайт баптаулары (ойын музыкасы)
+    MUSIC_EXT = {"mp3", "ogg", "m4a", "wav"}
+
+    def _set_setting(key, value):
+        db.query("""INSERT INTO site_settings (key, value, updated_at) VALUES (%s, %s, now())
+                    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()""", (key, value))
+
+    @app.route("/settings", methods=["GET", "POST"])
+    @admin_required
+    def settings():
+        if request.method == "POST":
+            action = request.form.get("action")
+            if action == "music_upload":
+                try:
+                    url = _save_upload(request.files.get("music_file"), MUSIC_EXT, media_dir)
+                except ValueError as exc:
+                    flash(str(exc), "danger")
+                    url = None
+                if url:
+                    _set_setting("game_music_url", url)
+                    flash("Жаңа музыка орнатылды. Келесі ойыннан бастап ойнайды.", "success")
+                elif url is None and not request.files.get("music_file"):
+                    flash("Файл таңдаңыз.", "warning")
+            elif action == "music_reset":
+                _set_setting("game_music_url", None)
+                flash("Бастапқы IQUP әуені қайтарылды.", "success")
+            elif action == "music_toggle":
+                _set_setting("game_music_enabled", "1" if request.form.get("enabled") == "1" else "0")
+                flash("Сақталды.", "success")
+            return redirect(url_for("settings"))
+        cfg = db.get_settings()
+        return render_template("settings.html", cfg=cfg,
+                               default_music=url_for("static", filename="media/game-music.mp3"))
+
+    # ---------------------------------------------------------------- университет беті (сипаттама, логотип)
+    LOGO_EXT = {"png", "jpg", "jpeg", "webp"}  # SVG әдейі рұқсат етілмейді: ішінде скрипт болуы мүмкін
+
+    @app.post("/universities/<code>/profile")
+    @admin_required
+    def university_profile(code):
+        uni = db.query("SELECT id FROM universities WHERE code = %s", (code,), one=True)
+        if not uni:
+            abort(404)
+        f = request.form
+        website = f.get("website", "").strip() or None
+        if website and not re.match(r"^https?://[\w.-]+(/\S*)?$", website):
+            flash("Сайт мекенжайы https:// деп басталуы керек.", "warning")
+            return redirect(url_for("university_detail", code=code))
+        founded = f.get("founded", type=int)
+        if founded is not None and not 1800 <= founded <= 2100:
+            founded = None
+        logo = None
+        try:
+            logo = _save_upload(request.files.get("logo_file"), LOGO_EXT, media_dir)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("university_detail", code=code))
+        if f.get("logo_remove") == "1":
+            db.query("UPDATE universities SET logo_url = NULL WHERE id = %s", (uni["id"],))
+        elif logo:
+            db.query("UPDATE universities SET logo_url = %s WHERE id = %s", (logo, uni["id"]))
+        db.query("UPDATE universities SET description = %s, founded = %s, website = %s WHERE id = %s",
+                 (f.get("description", "").strip()[:2000] or None, founded, website, uni["id"]))
+        flash("Университет беті жаңартылды.", "success")
+        return redirect(url_for("university_detail", code=code))
 
     # ---------------------------------------------------------------- жоба паспорты (Lab 13)
     @app.route("/project", methods=["GET", "POST"])

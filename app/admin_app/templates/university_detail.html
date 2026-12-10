@@ -8,8 +8,27 @@
   <div class="kpi"><b>{{ rank.rating_points }}</b><span>рейтинг ұпайы</span></div>
   <div class="kpi"><b>{{ rank.avg_rating }}</b><span>орташа рейтинг</span></div>
   <div class="kpi"><b>{{ rank.games }}</b><span>ойын</span></div>
-  <div class="kpi"><b>{{ rank.accuracy }}%</b><span>дәлдік</span></div>
+  <div class="kpi"><b>{{ [rank.accuracy or 0, 0]|max }}%</b><span>дәлдік</span></div>
 </div>{% endif %}
+<div class="card mb-3">
+  <h3>Сайттағы университет беті</h3>
+  <p class="muted small">Бұл мәлімет қатысушылар сайтындағы <code>/university/{{ uni.code }}</code> бетінде және рейтингте көрсетіледі.</p>
+  <form class="form-grid" method="post" action="{{ url_for('university_profile', code=uni.code) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field full"><label for="description">Қысқаша сипаттама</label>
+      <textarea class="input" id="description" name="description" rows="4" maxlength="2000">{{ uni.description or '' }}</textarea></div>
+    <div class="field"><label for="founded">Құрылған жылы</label><input class="input" id="founded" name="founded" type="number" min="1800" max="2100" value="{{ uni.founded or '' }}"></div>
+    <div class="field"><label for="website">Ресми сайты</label><input class="input" id="website" name="website" type="url" placeholder="https://..." value="{{ uni.website or '' }}"></div>
+    <div class="field"><label for="logo_file">Логотип (PNG, JPG, WEBP; шаршы пішінді, мөлдір фонды PNG жақсы)</label>
+      <input class="input" id="logo_file" name="logo_file" type="file" accept=".png,.jpg,.jpeg,.webp"></div>
+    <div class="field">
+      {% if uni.logo_url %}<div class="logo-preview"><img src="{{ uni.logo_url }}" alt="{{ uni.short_name }} логотипі"></div>
+      <label class="check"><input type="checkbox" name="logo_remove" value="1"> Логотипті алып тастау</label>
+      {% else %}<p class="small muted">Логотип жүктелмеген — сайтта түсті монограмма көрсетіледі.</p>{% endif %}
+    </div>
+    <div><button class="btn btn-yellow" type="submit">Сақтау</button></div>
+  </form>
+</div>
 <div class="grid grid-2">
   <div><h3>{{ schema }}.students</h3>
   {% if students %}<div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Студент</th><th class="num">Рейтинг</th></tr></thead><tbody>

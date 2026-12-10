@@ -2,7 +2,7 @@
 {% block title %}Байланыс — IQUP{% endblock %}
 {% block content %}
 <section class="page-hero">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container">
     <span class="eyebrow">Байланыс</span>
     <h1>Бізді қайдан табуға болады</h1>
@@ -15,7 +15,7 @@
   <div class="split {{ 'mt-4' if not loop.first }}">
     <iframe class="map-frame" title="Карта: {{ v.name }}" loading="lazy" referrerpolicy="no-referrer"
       src="https://www.openstreetmap.org/export/embed.html?bbox={{ '%.5f'|format(lon - 0.006) }}%2C{{ '%.5f'|format(lat - 0.003) }}%2C{{ '%.5f'|format(lon + 0.006) }}%2C{{ '%.5f'|format(lat + 0.003) }}&amp;layer=mapnik&amp;marker={{ v.latitude }}%2C{{ v.longitude }}"></iframe>
-    <div class="card card-ornament">
+    <div class="card">
       <h3>{{ v.name }}</h3>
       <ul class="facts">
         <li><b>Мекенжай</b><span>{{ v.address }}</span></li>
@@ -30,9 +30,8 @@
 
   <div class="card mt-4">
     <div class="section-head mb-0">
-      <div><h3>Жобаның бастапқы коды</h3><p class="muted mb-0">Docker Compose, Nginx, PostgreSQL primary/standby және екі Flask сервері.</p></div>
-      <a class="btn btn-blue" href="{{ github_url }}" rel="noopener" target="_blank">GitHub репозиторийі →</a>
+      <div><h3>Бізді Instagram-да бақылаңыз</h3><p class="muted mb-0">Сайыс жаңалықтары, фотосуреттер және келесі ойындардың анонстары.</p></div>
+      <a class="btn btn-blue ig-link" href="{{ instagram_url }}" rel="noopener" target="_blank"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg> @serik_qaldan</a>
     </div>
-  </div>
 </div>
 {% endblock %}

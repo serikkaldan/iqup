@@ -1,0 +1,10 @@
+{# Университет логотипі: әкімші жүктеген сурет, болмаса түсті монограмма #}
+{% macro uni_logo(u, size='md') -%}
+{%- set uid = u.uni_id if u.uni_id is defined and u.uni_id else u.id -%}
+{%- set name = u.short_name if u.short_name is defined and u.short_name else (u.university or '') -%}
+{%- if u.logo_url -%}
+<span class="uni-logo uni-logo-{{ size }} has-img"><img src="{{ u.logo_url }}" alt="{{ name }} логотипі" loading="lazy"></span>
+{%- else -%}
+<span class="uni-logo uni-logo-{{ size }} uc-{{ (uid or 0) % 7 }}" aria-hidden="true">{{ (name.split(' ')[0])[:5] }}</span>
+{%- endif -%}
+{%- endmacro %}

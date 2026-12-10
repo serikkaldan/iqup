@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_uni.html" import uni_logo %}
 {% block title %}Рейтинг — IQUP{% endblock %}
 {% block content %}
 <section class="page-hero">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container">
     <span class="eyebrow">Рейтинг</span>
     <h1>Университеттер мен қатысушылар</h1>
@@ -17,44 +18,37 @@
   {% if tab != 'players' %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>#</th><th>Университет</th><th class="num">Студенттер</th><th class="num">Ойындар</th><th class="num">Орташа рейтинг</th><th>Дәлдік</th><th class="num">Рейтинг ұпайы</th></tr></thead>
+      <thead><tr><th>#</th><th>Университет</th><th class="num hide-sm">Студенттер</th><th class="num hide-sm">Ойындар</th><th class="num hide-sm">Орташа рейтинг</th><th class="hide-sm">Дәлдік</th><th class="num">Рейтинг ұпайы</th></tr></thead>
       <tbody>
       {% for u in unis %}
-      <tr>
+      <tr class="row-link">
         <td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td>
-        <td><a href="{{ url_for('rating', tab='universities', uni=u.code) }}"><b>{{ u.short_name }}</b></a><div class="small muted">{{ u.full_name }}</div></td>
-        <td class="num">{{ u.students }}</td>
-        <td class="num">{{ u.games }}</td>
-        <td class="num">{{ u.avg_rating }}</td>
-        <td><progress class="bar-progress" value="{{ u.accuracy }}" max="100">{{ u.accuracy }}%</progress><span class="small muted">{{ u.accuracy }}%</span></td>
+        <td><a class="uni-cell" href="{{ url_for('university_page', code=u.code) }}">{{ uni_logo(u) }}<span><b>{{ u.short_name }}</b><span class="small muted hide-sm d-block">{{ u.full_name }}</span><span class="small muted d-block show-sm">{{ u.students }} студент · {{ u.games }} ойын</span></span></a></td>
+        <td class="num hide-sm">{{ u.students }}</td>
+        <td class="num hide-sm">{{ u.games }}</td>
+        <td class="num hide-sm">{{ u.avg_rating }}</td>
+        <td class="hide-sm"><progress class="bar-progress" value="{{ [u.accuracy or 0, 0]|max }}" max="100">{{ [u.accuracy or 0, 0]|max }}%</progress><span class="small muted">{{ [u.accuracy or 0, 0]|max }}%</span></td>
         <td class="num"><b>{{ u.rating_points }}</b></td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  {% if uni_players is not none %}
-  <h2 class="mt-4">{{ (unis|selectattr('code','equalto',uni_code)|first).short_name if unis|selectattr('code','equalto',uni_code)|list else '' }} студенттері</h2>
-  {% if uni_players %}
-  <div class="table-wrap"><table class="table"><thead><tr><th>#</th><th>Қатысушы</th><th class="num">Ойын</th><th class="num">Рейтинг</th></tr></thead><tbody>
-    {% for p in uni_players %}<tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td><td>{{ p.full_name }} <span class="chip">{{ level_info(p.rating).name }}</span></td><td class="num">{{ p.games }}</td><td class="num"><b>{{ p.rating }}</b></td></tr>{% endfor %}
-  </tbody></table></div>
-  {% else %}<div class="empty">Бұл университеттен расталған студент әлі жоқ.</div>{% endif %}
-  {% endif %}
+  <p class="small muted mt-2">Университет атауын басып, оның бетін, студенттерін және командаға қосылу батырмасын көріңіз.</p>
   {% else %}
   {% if players %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>#</th><th>Қатысушы</th><th>Университет</th><th>Деңгей</th><th class="num">Ойын</th><th class="num">Рейтинг</th></tr></thead>
+      <thead><tr><th>#</th><th>Қатысушы</th><th class="hide-sm">Университет</th><th class="hide-sm">Деңгей</th><th class="num hide-sm">Ойын</th><th class="num">Рейтинг</th></tr></thead>
       <tbody>
       {% for p in players %}
       {% set lv = level_info(p.rating) %}
       <tr>
         <td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td>
-        <td><b>{{ p.full_name }}</b></td>
-        <td>{{ p.university or '—' }}</td>
-        <td><span class="chip">{{ lv.number }}. {{ lv.name }}</span></td>
-        <td class="num">{{ p.games }}</td>
+        <td><b>{{ p.full_name }}</b><div class="small muted show-sm">{{ p.university or '—' }} · {{ lv.name }}</div></td>
+        <td class="hide-sm">{% if p.uni_code %}<a class="uni-cell" href="{{ url_for('university_page', code=p.uni_code) }}">{{ uni_logo(p, 'sm') }}<span>{{ p.university }}</span></a>{% else %}—{% endif %}</td>
+        <td class="hide-sm"><span class="chip">{{ lv.number }}. {{ lv.name }}</span></td>
+        <td class="num hide-sm">{{ p.games }}</td>
         <td class="num"><b>{{ p.rating }}</b></td>
       </tr>
       {% endfor %}

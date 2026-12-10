@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% from "_uni.html" import uni_logo %}
 {% block content %}
 <section class="hero">
   <video class="hero-video" autoplay muted loop playsinline preload="auto"
          poster="{{ url_for('static', filename='media/promo-poster.jpg') }}" aria-hidden="true">
     <source src="{{ url_for('static', filename='media/promo.mp4') }}" type="video/mp4">
   </video>
-  <div class="hero-rosette" aria-hidden="true"></div>
+  <div class="dots" aria-hidden="true"></div>
+
   <div class="container">
     <img class="hero-logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="380" height="202">
     <h1>Интеллектуалды сайыс — <em>енді онлайн</em></h1>
@@ -36,6 +38,12 @@
     <div class="stat"><b>{{ stats.universities }}</b><span>университет</span></div>
   </div>
 </div>
+<div class="uni-strip mt-3">
+  <div class="container">
+    <span class="label">Қатысушы университеттер</span>
+    {% for u in unis %}<a href="{{ url_for('university_page', code=u.code) }}">{{ uni_logo(u, 'sm') }}<span>{{ u.short_name }}</span></a>{% endfor %}
+  </div>
+</div>
 
 <section class="section">
   <div class="container">
@@ -59,7 +67,7 @@
   </div>
 </section>
 
-<div class="ornament-divider" aria-hidden="true"></div>
+
 
 <section class="section bg-white">
   <div class="container">
@@ -70,12 +78,13 @@
     {% if top and top[0].rating_points > 0 %}
     <div class="podium">
       {% for u in top %}
-      <div class="podium-item {{ 'p1' if loop.index == 1 }}">
+      <a class="podium-item {{ 'p1' if loop.index == 1 }}" href="{{ url_for('university_page', code=u.code) }}">
         <span class="place">{{ loop.index }}</span>
+        {{ uni_logo(u, 'lg') }}
         <div class="name">{{ u.short_name }}</div>
         <b>{{ u.rating_points }}</b>
         <span class="muted small">рейтинг ұпайы · {{ u.students }} студент</span>
-      </div>
+      </a>
       {% endfor %}
     </div>
     {% else %}
@@ -89,10 +98,10 @@
     <div>
       <span class="eyebrow">Қалай ойнаймыз</span>
       <h2 class="mt-1">Тіркел. Ойна. Деңгейіңді көтер.</h2>
-      <div class="grid mt-3">
-        <div class="card-flat"><h3>1. Тіркелу</h3><p class="muted mb-0">Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз, әкімші растағаннан кейін ұпайыңыз сол университетке қосылады.</p></div>
-        <div class="card-flat"><h3>2. Ойын</h3><p class="muted mb-0">Деңгейді таңдап, 5 кезеңнен өтесіз. Әр сұрақтың өз таймері бар, уақыт біткенде жауап автоматты түрде жіберіледі.</p></div>
-        <div class="card-flat"><h3>3. Деңгей мен апелляция</h3><p class="muted mb-0">Жақсы нәтиже деңгейді көтереді, әлсізі — түсіреді. Жауапқа келіспесеңіз, 7 күн ішінде апелляция бересіз.</p></div>
+      <div class="steps mt-3">
+        <div class="card-flat"><h3>Тіркелу</h3><p class="muted mb-0">Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз, әкімші растағаннан кейін ұпайыңыз сол университетке қосылады.</p></div>
+        <div class="card-flat"><h3>Ойын</h3><p class="muted mb-0">Деңгейді таңдап, 5 кезеңнен өтесіз. Әр сұрақтың өз таймері бар, уақыт біткенде жауап автоматты түрде жіберіледі.</p></div>
+        <div class="card-flat"><h3>Деңгей мен апелляция</h3><p class="muted mb-0">Жақсы нәтиже деңгейді көтереді, әлсізі — түсіреді. Жауапқа келіспесеңіз, 7 күн ішінде апелляция бересіз.</p></div>
       </div>
     </div>
     <div class="gallery gallery-2">
@@ -104,7 +113,7 @@
 </section>
 
 <section class="section bg-blue">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container">
     <div class="section-head">
       <div><span class="eyebrow">Сайыс сәттері</span><h2 class="mt-1">Оффлайн атмосфера</h2></div>

@@ -2,14 +2,20 @@
 {% block title %}Профиль — IQUP{% endblock %}
 {% block content %}
 <section class="page-hero">
-  <div class="hero-rosette" aria-hidden="true"></div>
+
   <div class="container">
     <span class="eyebrow">Жеке кабинет</span>
     <h1>{{ user.full_name }}</h1>
-    <p>{{ user.email }} · {% if user.university %}{{ user.university }} студенті{% else %}Университет таңдалмаған{% endif %}</p>
+    <p>{{ user.email }} · {% if user.university %}<a class="link-light" href="{{ url_for('university_page', code=user.university_code) }}">{{ user.university }}</a> командасының мүшесі{% else %}Университет таңдалмаған{% endif %}</p>
   </div>
 </section>
 <div class="container page-body">
+  {% if not user.university and not (requests|selectattr('status', 'equalto', 'pending')|list) %}
+  <div class="team-banner">
+    <div><b>Сіз әлі ешбір университет командасында емессіз.</b><span>Командаға қосылыңыз — сонда әр ойыныңыз университетіңіздің рейтингін көтереді.</span></div>
+    <a class="btn btn-yellow" href="#team">Командаға қосылу</a>
+  </div>
+  {% endif %}
   <div class="grid grid-2">
     {% include "_level_card.html" %}
     <div class="card">
@@ -30,13 +36,13 @@
   </div>
 
   <div class="grid grid-2 mt-3">
-    <div class="card card-ornament">
-      <h3>Университет</h3>
+    <div class="card" id="team">
+      <h3>Университет командасы</h3>
       {% set pending = requests|selectattr('status', 'equalto', 'pending')|list %}
       {% if user.university %}
-        <p>Сіз <b>{{ user.university }}</b> университетінің рейтингіне ұпай жинайсыз.</p>
+        <p>Сіз <a href="{{ url_for('university_page', code=user.university_code) }}"><b>{{ user.university }}</b></a> командасының мүшесісіз — ұпайларыңыз оның рейтингіне қосылады.</p>
       {% else %}
-        <p class="muted">Университет таңдап, өтінім жіберіңіз. Әкімші растағаннан кейін рейтингіңіз университет есебіне қосылады.</p>
+        <p class="muted">Өз университетіңіздің командасына қосылыңыз. Әкімші растағаннан кейін рейтингіңіз университет есебіне қосылады.</p>
       {% endif %}
       {% if pending %}
         <div class="alert warn">«{{ pending[0].short_name }}» университетіне өтінім қаралуда ({{ pending[0].created_at|dt }}).</div>
@@ -48,17 +54,17 @@
         <form method="post" action="{{ url_for('request_university') }}" class="form mt-2">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="field">
-            <label for="uni">{{ 'Университетті ауыстыру' if user.university else 'Университетті таңдау' }}</label>
+            <label for="uni">{{ 'Команданы ауыстыру' if user.university else 'Университетті таңдаңыз' }}</label>
             <select class="input" id="uni" name="university_id" required>
               <option value="">— Таңдаңыз —</option>
               {% for u in universities %}<option value="{{ u.id }}">{{ u.short_name }} — {{ u.full_name }}</option>{% endfor %}
             </select>
           </div>
           <div class="field">
-            <label for="note">Факультет / топ</label>
+            <label for="note">Факультет, курс (міндетті емес)</label>
             <input class="input" id="note" name="student_note" maxlength="200">
           </div>
-          <button class="btn btn-blue" type="submit">Өтінім жіберу</button>
+          <button class="btn btn-yellow" type="submit">Командаға қосылу</button>
         </form>
       {% endif %}
       {% if requests %}
@@ -78,18 +84,30 @@
     </div>
   </div>
 
+  <div class="card mt-3" id="security">
+    <h3>Қауіпсіздік</h3>
+    <p class="muted small">Құпиясөзді ауыстырсаңыз, басқа құрылғылардағы барлық сессия автоматты түрде жабылады.</p>
+    <form class="form form-inline-3" method="post" action="{{ url_for('change_password') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="cp">Қазіргі құпиясөз</label><input class="input" id="cp" name="current_password" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="np">Жаңа құпиясөз</label><input class="input" id="np" name="new_password" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="np2">Қайталаңыз</label><input class="input" id="np2" name="new_password2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div><button class="btn btn-blue" type="submit">Құпиясөзді ауыстыру</button></div>
+    </form>
+  </div>
+
   <h2 class="mt-4">Ойындар тарихы</h2>
   {% if games %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>Күні</th><th>Деңгей</th><th class="num">Ұпай</th><th class="num">Дұрыс</th><th class="num">Рейтинг</th><th></th></tr></thead>
+      <thead><tr><th>Күні</th><th class="hide-sm">Деңгей</th><th class="num">Ұпай</th><th class="num hide-sm">Дұрыс</th><th class="num">Рейтинг</th><th></th></tr></thead>
       <tbody>
       {% for g in games %}
         <tr>
           <td>{{ g.started_at|dt }}</td>
-          <td>{{ DIFFICULTIES[g.difficulty].name }}</td>
+          <td class="hide-sm">{{ DIFFICULTIES[g.difficulty].name }}</td>
           <td class="num">{{ g.score }} / {{ g.max_score }}</td>
-          <td class="num">{{ g.correct_count }} / {{ g.total_count }}</td>
+          <td class="num hide-sm">{{ g.correct_count }} / {{ g.total_count }}</td>
           <td class="num"><span class="chip {{ 'chip-ok' if g.rating_delta >= 0 else 'chip-bad' }}">{{ '+' if g.rating_delta >= 0 }}{{ g.rating_delta }}</span></td>
           <td><a href="{{ url_for('game_result', game_id=g.id) }}">Толығырақ</a></td>
         </tr>

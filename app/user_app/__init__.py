@@ -6,9 +6,9 @@ from functools import wraps
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_from_directory, session, url_for)
 from psycopg2 import errors as pg_errors
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.security import generate_password_hash
 
-from iqup_common import db
+from iqup_common import db, migrate, throttle
 from iqup_common.scoring import DIFFICULTIES, level_info
 from iqup_common.security import (EMAIL_RE, configure_app, safe_next,
                                   validate_password)
@@ -29,6 +29,7 @@ def create_app():
                 template_folder=str(BASE / "templates"))
     configure_app(app, cookie_name="iqup_session", secret_env="SECRET_KEY")
     register_common(app)
+    migrate.run(db.PRIMARY_DB_URL)
 
     # ------------------------------------------------------------ көмекшілер
     def current_user():
@@ -39,13 +40,20 @@ def create_app():
         if uid:
             g.user = db.query(
                 """SELECT u.id, u.email, u.full_name, u.role, u.rating, u.university_id, u.is_blocked,
-                          un.short_name AS university, un.code AS university_code
+                          u.password_hash, un.short_name AS university, un.code AS university_code
                    FROM users u LEFT JOIN universities un ON un.id = u.university_id
                    WHERE u.id = %s""", (uid,), one=True)
-            if g.user is None or g.user["is_blocked"]:
+            if (g.user is None or g.user["is_blocked"]
+                    or session.get("fp") != throttle.session_fingerprint(g.user["password_hash"])):
                 session.clear()
                 g.user = None
         return g.user
+
+    def start_session(uid, password_hash):
+        session.clear()
+        session["user_id"] = uid
+        session["fp"] = throttle.session_fingerprint(password_hash)
+        session.permanent = True
 
     def login_required(view):
         @wraps(view)
@@ -79,10 +87,11 @@ def create_app():
                       (SELECT count(*) FROM questions WHERE is_active)::int AS questions,
                       (SELECT count(*) FROM universities WHERE is_active)::int AS universities""",
             read=True, one=True)
-        top = db.query("SELECT * FROM university_ranking ORDER BY rating_points DESC, avg_rating DESC, sort_order LIMIT 3",
-                       read=True)
+        top = db.query("""SELECT r.*, un.logo_url FROM university_ranking r JOIN universities un ON un.id = r.id
+                          ORDER BY r.rating_points DESC, r.avg_rating DESC, r.sort_order LIMIT 3""", read=True)
         stages = db.query("SELECT * FROM stages ORDER BY stage", read=True)
-        return render_template("index.html", stats=stats, top=top, stages=stages)
+        unis = db.query("SELECT id, code, short_name, logo_url FROM universities WHERE is_active ORDER BY sort_order", read=True)
+        return render_template("index.html", stats=stats, top=top, stages=stages, unis=unis)
 
     @app.get("/rules")
     def rules():
@@ -93,15 +102,19 @@ def create_app():
     @app.get("/rating")
     def rating():
         tab = request.args.get("tab", "universities")
-        unis = db.query("SELECT * FROM university_ranking ORDER BY rating_points DESC, avg_rating DESC, sort_order",
-                        read=True)
+        unis = db.query(
+            """SELECT r.*, un.logo_url FROM university_ranking r JOIN universities un ON un.id = r.id
+               ORDER BY r.rating_points DESC, r.avg_rating DESC, r.sort_order""", read=True)
         players = db.query(
-            """SELECT u.id, u.full_name, u.rating, un.short_name AS university,
+            """SELECT u.id, u.full_name, u.rating, un.short_name AS university, un.code AS uni_code,
+                      un.id AS uni_id, un.logo_url,
                       (SELECT count(*) FROM games g WHERE g.user_id = u.id AND g.status = 'finished')::int AS games
                FROM users u LEFT JOIN universities un ON un.id = u.university_id
                WHERE u.role = 'user' AND NOT u.is_blocked
                ORDER BY u.rating DESC, u.created_at LIMIT 100""", read=True)
         uni_code = request.args.get("uni")
+        if uni_code:  # ескі сілтемелер университет бетіне бағытталады
+            return redirect(url_for("university_page", code=uni_code), code=301)
         uni_players = None
         if uni_code:
             uni_players = db.query(
@@ -112,6 +125,40 @@ def create_app():
                    ORDER BY u.rating DESC LIMIT 100""", (uni_code,), read=True)
         return render_template("rating.html", tab=tab, unis=unis, players=players,
                                uni_code=uni_code, uni_players=uni_players)
+
+    @app.get("/university/<code>")
+    def university_page(code):
+        ranking = db.query(
+            """SELECT r.*, un.logo_url, un.description, un.founded, un.website, un.city, un.is_active
+               FROM university_ranking r JOIN universities un ON un.id = r.id
+               ORDER BY r.rating_points DESC, r.avg_rating DESC, r.sort_order""", read=True)
+        uni = next((u for u in ranking if u["code"] == code), None)
+        if not uni or not uni["is_active"]:
+            abort(404)
+        position = ranking.index(uni) + 1
+        players = db.query(
+            """SELECT u.full_name, u.rating,
+                      (SELECT count(*) FROM games g WHERE g.user_id = u.id AND g.status = 'finished')::int AS games
+               FROM users u WHERE u.university_id = %s AND u.role = 'user' AND NOT u.is_blocked
+               ORDER BY u.rating DESC LIMIT 20""", (uni["id"],), read=True)
+        user = current_user()
+        join_state, pending_uni = "guest", None
+        if user:
+            if user["university_id"] == uni["id"]:
+                join_state = "member"
+            else:
+                pend = db.query(
+                    """SELECT r.university_id, un.short_name FROM university_requests r
+                       JOIN universities un ON un.id = r.university_id
+                       WHERE r.user_id = %s AND r.status = 'pending'""", (user["id"],), one=True)
+                if pend and pend["university_id"] == uni["id"]:
+                    join_state = "pending"
+                elif pend:
+                    join_state, pending_uni = "pending_other", pend["short_name"]
+                else:
+                    join_state = "can_join"
+        return render_template("university.html", uni=uni, position=position, total=len(ranking),
+                               players=players, join_state=join_state, pending_uni=pending_uni)
 
     @app.get("/events")
     def events():
@@ -137,10 +184,14 @@ def create_app():
     def register():
         if current_user():
             return redirect(url_for("profile"))
-        universities = db.query("SELECT id, short_name, full_name FROM universities WHERE is_active ORDER BY sort_order",
+        universities = db.query("SELECT id, code, short_name, full_name FROM universities WHERE is_active ORDER BY sort_order",
                                 read=True)
         form = request.form
         if request.method == "POST":
+            if form.get("website"):  # бот-тұзақ: адам бұл жасырын өрісті толтырмайды
+                abort(400, description="Сұраныс қабылданбады.")
+            if throttle.is_blocked("register"):
+                abort(429, description="Бұл желіден тіркелу әрекеттері тым көп. Біраздан соң қайталаңыз.")
             full_name = form.get("full_name", "").strip()
             email = form.get("email", "").strip().lower()
             password = form.get("password", "")
@@ -172,10 +223,11 @@ def create_app():
                                 (uid, uni_id, note or None))
                 except pg_errors.UniqueViolation:
                     errors.append("Бұл email бұрын тіркелген. «Кіру» бетін қолданыңыз.")
+                    throttle.record("register", email, False)
                 else:
-                    session.clear()
-                    session["user_id"] = uid
-                    session.permanent = True
+                    throttle.record("register", email, True)
+                    pw_hash = db.query("SELECT password_hash FROM users WHERE id = %s", (uid,), one=True)["password_hash"]
+                    start_session(uid, pw_hash)
                     msg = "Тіркелу сәтті аяқталды! IQUP-қа қош келдіңіз."
                     if uni_id:
                         msg += " Университетке қосылу өтініміңіз әкімшіге жіберілді."
@@ -190,22 +242,25 @@ def create_app():
         if current_user():
             return redirect(url_for("profile"))
         if request.method == "POST":
-            email = request.form.get("email", "").strip().lower()
+            email = request.form.get("email", "").strip().lower()[:160]
             password = request.form.get("password", "")
+            if throttle.is_blocked("login", email):
+                flash("Қате әрекеттер тым көп. 15 минуттан кейін қайталаңыз.", "danger")
+                return render_template("login.html"), 429
             # кіру және рөлді тексеру — primary серверде (репликация кідірісіне тәуелсіз)
             user = db.query("SELECT id, password_hash, full_name, is_blocked FROM users WHERE email = %s",
                             (email,), one=True)
-            if user and check_password_hash(user["password_hash"], password):
+            if throttle.verify_password(user["password_hash"] if user else None, password):
                 if user["is_blocked"]:
                     flash("Аккаунтыңыз бұғатталған. Әкімшіге хабарласыңыз.", "danger")
                 else:
-                    session.clear()
-                    session["user_id"] = user["id"]
-                    session.permanent = True
+                    throttle.record("login", email, True)
+                    start_session(user["id"], user["password_hash"])
                     db.query("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
                     flash(f"Қош келдіңіз, {user['full_name']}!", "success")
                     return redirect(safe_next(request.args.get("next"), url_for("play")))
             else:
+                throttle.record("login", email, False)
                 flash("Email немесе құпиясөз қате.", "danger")
         return render_template("login.html")
 
@@ -250,11 +305,18 @@ def create_app():
             try:
                 db.query("INSERT INTO university_requests (user_id, university_id, student_note) VALUES (%s, %s, %s)",
                          (user["id"], uni_id, note or None))
-                flash(f"{uni['short_name']} университетіне өтінім жіберілді. Әкімші растағаннан кейін рейтингке қосыласыз.",
-                      "success")
+                flash(f"{uni['short_name']} командасына қосылу өтінімі жіберілді. Әкімші растағаннан кейін "
+                      "ұпайларыңыз университет рейтингіне қосылады.", "success")
             except pg_errors.UniqueViolation:
                 flash("Сізде қаралмаған өтінім бар. Әкімшінің шешімін күтіңіз немесе өтінімді қайтарып алыңыз.", "warning")
+        back = request.form.get("back")
+        if back and uni and back == uni_code_of(uni_id):
+            return redirect(url_for("university_page", code=back))
         return redirect(url_for("profile"))
+
+    def uni_code_of(uni_id):
+        row = db.query("SELECT code FROM universities WHERE id = %s", (uni_id,), one=True)
+        return row["code"] if row else None
 
     @app.post("/profile/university/cancel")
     @login_required
@@ -262,6 +324,28 @@ def create_app():
         db.query("DELETE FROM university_requests WHERE user_id = %s AND status = 'pending'", (current_user()["id"],))
         flash("Өтінім қайтарылды.", "info")
         return redirect(url_for("profile"))
+
+    @app.post("/profile/password")
+    @login_required
+    def change_password():
+        user = current_user()
+        current = request.form.get("current_password", "")
+        new = request.form.get("new_password", "")
+        if not throttle.verify_password(user["password_hash"], current):
+            throttle.record("login", user["email"], False)
+            flash("Қазіргі құпиясөз қате.", "danger")
+        elif new != request.form.get("new_password2", ""):
+            flash("Жаңа құпиясөздер сәйкес келмейді.", "danger")
+        elif validate_password(new):
+            flash(validate_password(new), "danger")
+        elif new == current:
+            flash("Жаңа құпиясөз бұрынғысынан өзгеше болуы керек.", "warning")
+        else:
+            new_hash = generate_password_hash(new)
+            db.query("UPDATE users SET password_hash = %s WHERE id = %s", (new_hash, user["id"]))
+            start_session(user["id"], new_hash)  # басқа құрылғылардағы сессиялар жабылады
+            flash("Құпиясөз өзгертілді. Басқа құрылғылардағы сессиялар жабылды.", "success")
+        return redirect(url_for("profile") + "#security")
 
     # ------------------------------------------------------------ ойын
     @app.get("/play")
@@ -302,7 +386,10 @@ def create_app():
         track = db.query(
             """SELECT DISTINCT s.stage, s.name FROM game_answers ga JOIN stages s ON s.stage = ga.stage
                WHERE ga.game_id = %s ORDER BY s.stage""", (game_id,))
-        return render_template("game.html", game=game, track=track)
+        settings = db.get_settings()
+        music_url = settings.get("game_music_url") or url_for("static", filename="media/game-music.mp3")
+        return render_template("game.html", game=game, track=track, music_url=music_url,
+                               music_enabled=settings.get("game_music_enabled", "1") == "1")
 
     @app.post("/play/<int:game_id>/finish")
     @login_required
@@ -387,7 +474,11 @@ def create_app():
             (answer_id, user["id"], APPEAL_WINDOW_DAYS), one=True)
         if not row:
             abort(404, description="Сұрақ табылмады немесе апелляция мерзімі өтті.")
-        if not (10 <= len(reason) <= 1000):
+        pending = db.query("SELECT count(*)::int AS n FROM appeals WHERE user_id = %s AND status = 'pending'",
+                           (user["id"],), one=True)["n"]
+        if pending >= 10:
+            flash("Сізде қаралмаған 10 апелляция бар. Әкімшінің шешімін күтіңіз.", "warning")
+        elif not (10 <= len(reason) <= 1000):
             flash("Апелляция себебін толық жазыңыз (10–1000 таңба).", "warning")
         else:
             try:
@@ -408,8 +499,12 @@ def create_app():
             rating_ = request.form.get("rating", type=int)
             intent = request.form.get("intent", "")
             comment = request.form.get("comment", "").strip()[:2000]
+            recent = db.query("""SELECT 1 FROM survey_responses WHERE user_id = %s AND event_id = %s
+                                 AND created_at > now() - interval '1 day'""", (current_user()["id"], event_id), one=True)
             if event_id not in {e["id"] for e in events_} or rating_ not in range(1, 6) or intent not in SURVEY_INTENTS:
                 flash("Сайысты, бағаны және ниетіңізді таңдаңыз.", "warning")
+            elif recent:
+                flash("Бұл сайысқа бүгін пікір қалдырдыңыз. Рақмет!", "info")
             else:
                 db.query("""INSERT INTO survey_responses (user_id, event_id, rating, intent, comment)
                             VALUES (%s, %s, %s, %s, %s)""",
