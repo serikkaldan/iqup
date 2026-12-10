@@ -16,7 +16,7 @@
         <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span class="lbl">Музыка</span>
       </button>
-      <audio id="bgm" src="{{ music_url }}" loop preload="none"></audio>
+      <audio id="bgm" preload="none" data-custom="{{ music.custom }}" data-show="{{ music.show }}" data-think="{{ music.think }}"></audio>
       {% endif %}
       <form method="post" action="{{ url_for('game_finish', game_id=game.id) }}" id="finishForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

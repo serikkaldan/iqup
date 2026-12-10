@@ -8,7 +8,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from psycopg2 import errors as pg_errors
 from werkzeug.security import generate_password_hash
 
-from iqup_common import db, migrate, throttle
+from iqup_common import db, migrate, throttle, web
 from iqup_common.scoring import DIFFICULTIES, level_info
 from iqup_common.security import (EMAIL_RE, configure_app, safe_next,
                                   validate_password)
@@ -91,7 +91,9 @@ def create_app():
                           ORDER BY r.rating_points DESC, r.avg_rating DESC, r.sort_order LIMIT 3""", read=True)
         stages = db.query("SELECT * FROM stages ORDER BY stage", read=True)
         unis = db.query("SELECT id, code, short_name, logo_url FROM universities WHERE is_active ORDER BY sort_order", read=True)
-        return render_template("index.html", stats=stats, top=top, stages=stages, unis=unis)
+        news = db.query("""SELECT slug, title, summary, cover_url, happened_on, created_at FROM news
+                           WHERE is_published ORDER BY happened_on DESC NULLS LAST, id DESC LIMIT 3""", read=True)
+        return render_template("index.html", stats=stats, top=top, stages=stages, unis=unis, news=news)
 
     @app.get("/rules")
     def rules():
@@ -164,7 +166,21 @@ def create_app():
     def events():
         items = db.query("SELECT * FROM events WHERE is_published ORDER BY event_date DESC NULLS LAST, id DESC",
                          read=True)
-        return render_template("events.html", events=items)
+        news = db.query("""SELECT slug, title, summary, cover_url, happened_on, created_at FROM news
+                           WHERE is_published ORDER BY happened_on DESC NULLS LAST, id DESC LIMIT 60""", read=True)
+        return render_template("events.html", events=items, news=news)
+
+    @app.get("/news/<slug>")
+    def news_detail(slug):
+        item = db.query("""SELECT n.*, e.title AS event_title, e.slug AS event_slug FROM news n
+                           LEFT JOIN events e ON e.id = n.event_id WHERE n.slug = %s AND n.is_published""",
+                        (slug,), read=True, one=True)
+        if not item:
+            abort(404)
+        more = db.query("""SELECT slug, title, summary, cover_url, happened_on, created_at FROM news
+                           WHERE is_published AND id <> %s ORDER BY happened_on DESC NULLS LAST, id DESC LIMIT 3""",
+                        (item["id"],), read=True)
+        return render_template("news_detail.html", item=item, more=more)
 
     @app.get("/events/<slug>")
     def event_detail(slug):
@@ -387,8 +403,11 @@ def create_app():
             """SELECT DISTINCT s.stage, s.name FROM game_answers ga JOIN stages s ON s.stage = ga.stage
                WHERE ga.game_id = %s ORDER BY s.stage""", (game_id,))
         settings = db.get_settings()
-        music_url = settings.get("game_music_url") or url_for("static", filename="media/game-music.mp3")
-        return render_template("game.html", game=game, track=track, music_url=music_url,
+        def urls(names):
+            return ",".join(url_for("static", filename=f"media/music/{n}.mp3") for n in names)
+        music = {"custom": settings.get("game_music_url") or "", "show": urls(web.MUSIC_SHOW),
+                 "think": urls(web.MUSIC_THINK)}
+        return render_template("game.html", game=game, track=track, music=music,
                                music_enabled=settings.get("game_music_enabled", "1") == "1")
 
     @app.post("/play/<int:game_id>/finish")
@@ -396,7 +415,7 @@ def create_app():
     def game_finish(game_id):
         engine.finish_now(game_id, current_user()["id"])
         flash("Ойын аяқталды. Жауап берілмеген сұрақтарға ұпай берілмеді.", "info")
-        return redirect(url_for("game_result", game_id=game_id))
+        return redirect(url_for("game_result", game_id=game_id, fresh=1))
 
     @app.get("/play/<int:game_id>/result")
     @login_required
@@ -416,6 +435,7 @@ def create_app():
                               (game["finished_at"] or game["started_at"], APPEAL_WINDOW_DAYS), one=True)["ok"]
         user = current_user()
         return render_template("result.html", game=game, grouped=grouped, stages=stages, can_appeal=can_appeal,
+                               fresh=request.args.get("fresh") == "1",
                                level=level_info(user["rating"]), before=level_info(game["rating_before"] or 0))
 
     # JSON API — game.js қолданады
@@ -426,7 +446,7 @@ def create_app():
         if state is None:
             return jsonify(error="Ойын табылмады"), 404
         if state["phase"] == "finished":
-            state["redirect"] = url_for("game_result", game_id=game_id)
+            state["redirect"] = url_for("game_result", game_id=game_id, fresh=1)
         return jsonify(state)
 
     @app.post("/api/game/<int:game_id>/ack")

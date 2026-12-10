@@ -21,6 +21,13 @@
 @font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:900;src:url(../fonts/onest-cyrillic-900-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Onest";font-style:normal;font-display:swap;font-weight:900;src:url(../fonts/onest-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/montserrat-alternates-cyrillic-ext-700-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/montserrat-alternates-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/montserrat-alternates-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:800;src:url(../fonts/montserrat-alternates-cyrillic-ext-800-normal.woff2) format("woff2");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:800;src:url(../fonts/montserrat-alternates-cyrillic-800-normal.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Montserrat Alternates";font-style:normal;font-display:swap;font-weight:800;src:url(../fonts/montserrat-alternates-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
   --blue-950:#041E45; --blue-900:#062A5C; --blue-800:#0A3D82; --blue-700:#0B4FA0; --blue-600:#1462C2;
   --blue-500:#1F74D6; --sky:#2FA8E0; --blue-50:#EEF4FC; --blue-100:#DCE8F8;
@@ -579,3 +586,262 @@ a.podium-item:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
   .team-banner{flex-direction:column;align-items:flex-start}
   .uni-cell{gap:10px}
 }
+
+
+/* =====================================================================
+   v3 — заманауи quiz-платформа стилі.
+   Түстер: электр көк #1A4FE0, түнгі көк #0B1F5C, күн сары #FFD21F, ақ, мұз #EEF3FF.
+   Тақырыптар: Montserrat Alternates (ойын-шоу мінезі), мәтін: Onest.
+   Басты ерекшелік: «басылатын» ойын батырмалары және басты беттегі тірі сұрақ карточкасы.
+   ===================================================================== */
+:root{
+  --blue-950:#071640; --blue-900:#0B1F5C; --blue-800:#11318F; --blue-700:#1A4FE0; --blue-600:#2B63F0;
+  --blue-500:#4A7DF5; --sky:#5FB4FF; --blue-50:#EEF3FF; --blue-100:#DCE6FF;
+  --yellow:#FFD21F; --yellow-600:#E0B300; --yellow-50:#FFF7D1;
+  --ink:#0D1B3D; --muted:#56648A; --line:#E1E8F7; --bg:#F4F7FE;
+  --display:"Montserrat Alternates","Onest",system-ui,sans-serif;
+  --radius:22px; --radius-sm:14px;
+  --shadow:0 1px 0 var(--line),0 10px 30px rgba(17,49,143,.07);
+  --shadow-lg:0 30px 70px rgba(11,31,92,.22);
+}
+h1,h2,.display{font-family:var(--display);letter-spacing:-.025em}
+h1{font-weight:800;font-size:clamp(2.1rem,4.8vw,3.9rem);line-height:1.04}
+h2{font-weight:800;font-size:clamp(1.6rem,3.2vw,2.5rem);line-height:1.08}
+h3{font-weight:800}
+
+/* шағын белгі: бас әріпсіз, жай сөйлем түрінде */
+.eyebrow{letter-spacing:0;text-transform:none;font-size:.95rem;font-weight:700;color:var(--blue-700)}
+.eyebrow::before{display:none}
+.page-hero .eyebrow,.bg-blue .eyebrow,.game-shell .eyebrow{color:var(--yellow)}
+
+/* ---------- header: ақ, жеңіл ---------- */
+.site-header{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(12px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.site-header .header-bar{height:72px}
+.brand{color:var(--ink)}
+.brand img{height:40px}
+.brand span{color:var(--blue-900);border-left-color:var(--line);text-transform:none;letter-spacing:0;font-size:.82rem;opacity:1}
+.nav a{color:var(--ink);opacity:1;font-weight:600}
+.nav a:hover{background:var(--blue-50);color:var(--blue-700)}
+.nav a.active{background:var(--blue-700);color:#fff}
+.user-chip{background:var(--blue-50);color:var(--blue-900)}
+.user-chip:hover{background:var(--blue-100);color:var(--blue-900)}
+.user-chip .lvl{background:var(--blue-700);color:#fff}
+.menu-toggle summary{background:var(--blue-50)}
+.menu-toggle .bars{background:var(--blue-900);box-shadow:0 7px 0 var(--blue-900),0 -7px 0 var(--blue-900)}
+@media (max-width:980px){
+  .menu-toggle[open]~.nav{top:72px;background:#fff;box-shadow:0 20px 40px rgba(11,31,92,.15);border-top:1px solid var(--line)}
+}
+
+/* ---------- ойын батырмалары: басылатын, астында «қалың» көлеңке ---------- */
+.btn{border-radius:14px;font-weight:800;letter-spacing:-.005em;transition:transform .08s,box-shadow .08s,background .15s,color .15s}
+.btn-yellow{background:var(--yellow);color:var(--blue-950);box-shadow:0 5px 0 var(--yellow-600)}
+.btn-yellow:hover{background:#FFDB4D;color:var(--blue-950);box-shadow:0 5px 0 var(--yellow-600)}
+.btn-blue{background:var(--blue-700);color:#fff;box-shadow:0 5px 0 var(--blue-800)}
+.btn-blue:hover{background:var(--blue-600);color:#fff}
+.btn-outline{background:#fff;color:var(--blue-800);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line)}
+.btn-outline:hover{color:var(--blue-700);box-shadow:inset 0 0 0 2px var(--blue-100),0 4px 0 var(--blue-100)}
+.btn-white-outline{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 4px 0 rgba(0,0,0,.18)}
+.btn-yellow:active,.btn-blue:active,.btn-outline:active,.btn-white-outline:active{transform:translateY(4px);box-shadow:0 1px 0 transparent}
+.btn-sm{border-radius:11px}
+.btn-sm.btn-yellow{box-shadow:0 3px 0 var(--yellow-600)}
+.btn:focus-visible,.nav a:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* ---------- ішкі беттердің тақырыбы: үлкен «?» мотиві ---------- */
+.page-hero{background:var(--blue-700);padding:64px 0 72px}
+.page-hero::after{display:none}
+.page-hero::before{content:"?";position:absolute;right:max(20px,calc(50% - 600px));top:50%;transform:translateY(-50%) rotate(12deg);
+  font-family:var(--display);font-weight:800;font-size:min(420px,60vw);line-height:1;color:var(--yellow);opacity:.95;pointer-events:none}
+.page-hero h1{font-size:clamp(2rem,4vw,3.2rem);max-width:780px}
+.page-hero p{opacity:.9;max-width:600px}
+.page-hero .container{position:relative;z-index:1}
+@media (max-width:760px){.page-hero::before{font-size:220px;right:-30px;opacity:.35}}
+
+/* ---------- карточкалар: шекарамен, иерархия бойынша әр түрлі ---------- */
+.card{border:1px solid var(--line);box-shadow:none}
+.card-flat{border-color:var(--line)}
+.stat{border-top:0;border:1px solid var(--line);box-shadow:none}
+.stat b{font-family:var(--display);color:var(--blue-700)}
+.table-wrap{box-shadow:none;border:1px solid var(--line)}
+.table th{text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--muted);background:#fff}
+.rank{font-family:var(--display)}
+.chip{border-radius:9px}
+.stage-num,.podium-item b,.intro-card .stage-big,.timer .t{font-family:var(--display)}
+.site-footer{background:var(--blue-950)}
+.site-footer::before{background:var(--yellow);height:4px}
+.site-footer h4{text-transform:none;letter-spacing:0;font-size:1rem}
+
+/* =====================  БАСТЫ БЕТ v3  ===================== */
+.home-hero{position:relative;overflow:hidden;color:#fff;background:var(--blue-900);isolation:isolate}
+.home-hero .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.home-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,31,92,.96) 0%,rgba(26,79,224,.86) 55%,rgba(26,79,224,.55) 100%)}
+.home-hero .container{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center;padding:72px 0 88px}
+.home-hero .hero-logo{width:min(250px,56vw);margin:0 0 30px}
+.home-hero h1{font-size:clamp(2.4rem,5.4vw,4.6rem);margin:0 0 22px;max-width:12ch}
+.home-hero .lead{font-size:clamp(1.05rem,1.6vw,1.25rem);opacity:.92;max-width:34em;margin:0 0 32px}
+.home-hero .cta{display:flex;flex-wrap:wrap;gap:14px}
+.hero-facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:38px;font-size:.95rem;opacity:.9}
+.hero-facts b{font-family:var(--display);font-size:1.5rem;display:block;color:var(--yellow);line-height:1.1}
+
+/* тірі сұрақ карточкасы */
+.demo-q{background:#fff;color:var(--ink);border-radius:28px;padding:26px;box-shadow:0 0 0 8px rgba(255,255,255,.12),var(--shadow-lg);transform:rotate(1.5deg);animation:demoIn .8s cubic-bezier(.2,.9,.2,1) both .15s}
+@keyframes demoIn{from{opacity:0;transform:translateY(40px) rotate(6deg)}to{opacity:1;transform:rotate(1.5deg)}}
+.demo-q .dq-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.demo-q .dq-stage{font-weight:700;font-size:.9rem;color:var(--muted)}
+.demo-q .dq-timer{position:relative;width:54px;height:54px}
+.demo-q .dq-timer svg{width:54px;height:54px;transform:rotate(-90deg)}
+.demo-q .dq-timer circle{fill:none;stroke-width:6}
+.demo-q .dq-timer .track{stroke:var(--blue-50)}
+.demo-q .dq-timer .prog{stroke:var(--blue-700);stroke-linecap:round;stroke-dasharray:138.2;animation:dqTimer 30s linear infinite}
+.demo-q .dq-timer span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1rem}
+@keyframes dqTimer{from{stroke-dashoffset:0}to{stroke-dashoffset:138.2}}
+.demo-q .dq-text{font-family:var(--display);font-weight:800;font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.2;margin:0 0 18px}
+.demo-q .dq-opts{display:grid;gap:10px}
+.dq-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-weight:700;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s,background .2s,border-color .2s}
+.dq-opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.dq-opt .k{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--blue-50);color:var(--blue-800);font-family:var(--display);font-weight:800}
+.dq-opt.right{background:#E7F8EF;border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.dq-opt.right .k{background:var(--ok);color:#fff}
+.dq-opt.wrong{background:var(--bad-50);border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.dq-opt.wrong .k{background:var(--bad);color:#fff}
+.demo-q .dq-foot{margin:14px 0 0;font-size:.9rem;color:var(--muted);min-height:1.4em}
+@media (hover:hover){.dq-opt:hover{border-color:var(--blue-500)}}
+
+/* университеттер жолағы */
+.unis-band{background:#fff;border-bottom:1px solid var(--line);padding:30px 0}
+.unis-band .container{display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:space-between}
+.unis-band p{margin:0;font-weight:700;color:var(--muted);max-width:14em}
+.unis-band .row{display:flex;gap:12px;flex-wrap:wrap}
+.unis-band a{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;border:1px solid var(--line);color:var(--ink);font-weight:800;transition:border-color .15s,background .15s}
+.unis-band a:hover{border-color:var(--blue-500);background:var(--blue-50);color:var(--blue-800)}
+
+/* бөлім тақырыбы */
+.sec{padding:96px 0}
+.sec-white{background:#fff}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.sec-head h2{margin:0;max-width:16ch}
+.sec-head p{margin:0;max-width:30em;color:var(--muted)}
+
+/* қалай ойнайды — 3 қадам */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:how}
+.how li{list-style:none;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;position:relative}
+.how li::before{counter-increment:how;content:counter(how);font-family:var(--display);font-weight:800;font-size:3.2rem;line-height:1;color:var(--blue-700);display:block;margin-bottom:14px}
+.how li:nth-child(2)::before{color:var(--yellow-600)}
+.how h3{margin:0 0 6px}
+.how p{margin:0;color:var(--muted)}
+.how{padding:0;margin:0}
+
+/* кезеңдер — көлденең жол */
+.stage-road{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.stage-road::before{content:"";position:absolute;left:28px;right:28px;top:27px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--blue-700),var(--yellow))}
+.stage-stop{position:relative;padding:0 14px 0 0}
+.stage-stop .dot{position:relative;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--blue-700);color:#fff;font-family:var(--display);font-weight:800;font-size:1.4rem;box-shadow:0 5px 0 var(--blue-800);margin-bottom:20px}
+.stage-stop.final .dot{background:var(--yellow);color:var(--blue-950);box-shadow:0 5px 0 var(--yellow-600)}
+.stage-stop h3{font-family:var(--display);font-size:1.3rem;margin:0 0 6px}
+.stage-stop p{color:var(--muted);font-size:.95rem;margin:0 0 10px;max-width:22ch}
+.stage-stop .meta{font-weight:700;font-size:.88rem;color:var(--blue-800)}
+
+/* рейтинг */
+.podium-v3{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:end}
+.pod{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 20px;text-align:center;color:var(--ink);transition:transform .15s,border-color .15s}
+.pod:hover{transform:translateY(-4px);border-color:var(--blue-500);color:var(--ink)}
+.pod .uni-logo{margin:0 auto 14px}
+.pod .pl{font-family:var(--display);font-weight:800;font-size:.95rem;color:var(--muted)}
+.pod .nm{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:4px 0}
+.pod .pts{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--blue-700);line-height:1.1}
+.pod .sub{color:var(--muted);font-size:.9rem}
+.pod.first{background:var(--blue-700);color:#fff;border-color:var(--blue-700);padding:40px 20px;box-shadow:0 8px 0 var(--blue-800)}
+.pod.first:hover{color:#fff}
+.pod.first .pl,.pod.first .sub{color:rgba(255,255,255,.8)}
+.pod.first .pts{color:var(--yellow)}
+.pod.first.order{order:0}
+.podium-v3 .p1{order:2}.podium-v3 .p2{order:1}.podium-v3 .p3{order:3}
+
+/* жаңалықтар */
+.news-grid{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:20px}
+.news-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--ink)}
+.news-card:hover{border-color:var(--blue-500);color:var(--ink)}
+.news-card .cover{aspect-ratio:16/9;overflow:hidden;background:var(--blue-50)}
+.news-card .cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.news-card:hover .cover img{transform:scale(1.04)}
+.news-card .body{padding:20px 22px 24px}
+.news-card time{font-size:.88rem;font-weight:700;color:var(--blue-700)}
+.news-card h3{font-family:var(--display);font-size:1.2rem;line-height:1.2;margin:6px 0 8px}
+.news-card p{color:var(--muted);margin:0;font-size:.95rem}
+.news-grid .news-card:first-child{grid-row:span 2}
+.news-grid .news-card:first-child h3{font-size:1.6rem}
+.news-grid .news-card:first-child .cover{aspect-ratio:4/3}
+.news-list{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+/* соңғы шақыру */
+.cta-band{background:var(--yellow);color:var(--blue-950);padding:72px 0}
+.cta-band .container{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap}
+.cta-band h2{margin:0;max-width:18ch}
+.cta-band .btn-blue{font-size:1.15rem;padding:20px 34px}
+
+/* жаңалық беті */
+.news-hero-img{width:100%;border-radius:var(--radius);aspect-ratio:16/9;object-fit:cover;margin-bottom:28px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:28px}
+.photo-grid a{display:block;border-radius:16px;overflow:hidden;aspect-ratio:4/3}
+.photo-grid img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.photo-grid a:hover img{transform:scale(1.05)}
+.prose{font-size:1.08rem;line-height:1.7;max-width:68ch}
+
+@media (max-width:980px){
+  .home-hero .container{grid-template-columns:1fr;gap:40px;padding:48px 0 64px}
+  .demo-q{transform:none;animation:none;max-width:520px}
+  .how{grid-template-columns:1fr}
+  .stage-road{grid-template-columns:1fr;gap:18px}
+  .stage-road::before{left:27px;right:auto;top:28px;bottom:28px;width:4px;height:auto;background:linear-gradient(180deg,var(--blue-700),var(--yellow))}
+  .stage-stop{display:grid;grid-template-columns:58px 1fr;gap:0 18px;padding:0}
+  .stage-stop .dot{margin:0;grid-row:span 3}
+  .stage-stop p{max-width:none}
+  .news-grid,.news-list{grid-template-columns:1fr}
+  .news-grid .news-card:first-child{grid-row:auto}
+}
+@media (max-width:640px){
+  .sec{padding:64px 0}
+  .home-hero h1{font-size:2.3rem}
+  .hero-facts{gap:16px}
+  .podium-v3{grid-template-columns:1fr}
+  .podium-v3 .p1,.podium-v3 .p2,.podium-v3 .p3{order:0}
+  .unis-band .container{gap:16px}
+  .cta-band{padding:52px 0}
+}
+@media (prefers-reduced-motion:reduce){.demo-q{animation:none}.demo-q .dq-timer .prog{animation:none}}
+
+/* ===== Ойын соңындағы жалпы ұпай анимациясы ===== */
+body.no-scroll{overflow:hidden}
+.finale{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;color:#fff;
+  background:radial-gradient(circle at 50% 40%,var(--blue-700),var(--blue-950) 75%);animation:fadeIn .3s ease-out}
+.finale.out{animation:cdOut .4s ease-in both}
+.finale .confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.finale-box{position:relative;text-align:center;max-width:460px;width:100%}
+.finale .f-cap{font-family:var(--display);font-weight:800;font-size:1.3rem;color:var(--yellow);margin:0 0 18px;animation:cardIn .5s both .1s}
+.f-ring{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:0 auto 20px;animation:stagePop .7s cubic-bezier(.2,1.4,.4,1) both .2s}
+.f-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.f-ring circle{fill:none;stroke-width:14}
+.f-ring .track{stroke:rgba(255,255,255,.14)}
+.f-ring .prog{stroke:var(--yellow);stroke-linecap:round}
+.f-score{position:absolute;inset:0;display:grid;place-content:center}
+.f-score b{font-family:var(--display);font-weight:800;font-size:clamp(4rem,16vw,6rem);line-height:1;font-variant-numeric:tabular-nums}
+.f-score span{font-weight:700;opacity:.8}
+.finale .f-line,.finale .f-delta,.finale .f-level,.finale .btn{opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s}
+.finale.done .f-line{opacity:1;transform:none}
+.finale.done .f-delta{opacity:1;transform:none;transition-delay:.15s}
+.finale.done .f-level{opacity:1;transform:none;transition-delay:.3s}
+.finale.done .btn{opacity:1;transform:none;transition-delay:.45s}
+.finale .f-line{font-size:1.15rem;font-weight:700;margin:0 0 6px}
+.finale .f-delta{font-family:var(--display);font-weight:800;font-size:1.4rem;margin:0 0 10px}
+.finale .f-delta.up{color:#7CF0B0}.finale .f-delta.down{color:#FF9AA2}
+.finale .f-level{display:inline-block;background:var(--yellow);color:var(--blue-950);font-weight:800;padding:8px 16px;border-radius:12px;margin:0 0 18px}
+.finale .btn{margin-top:14px}
+/* басты бет: тақырып өлшемі және жаңалық саны бойынша орналасу */
+.home-hero h1{font-size:clamp(2.2rem,4.1vw,3.6rem);max-width:none;overflow-wrap:anywhere}
+.home-hero .hero-logo{width:min(210px,50vw);margin-bottom:26px}
+.news-grid.n1{grid-template-columns:1fr}
+.news-grid.n1 .news-card{flex-direction:row;grid-row:auto}
+.news-grid.n1 .news-card .cover{flex:0 0 55%;aspect-ratio:16/10}
+.news-grid.n1 .news-card .body{padding:34px;align-self:center}
+.news-grid.n2{grid-template-columns:1fr 1fr}
+.news-grid.n2 .news-card:first-child{grid-row:auto}
+@media (max-width:980px){.news-grid.n1 .news-card{flex-direction:column}.news-grid.n1 .news-card .cover{flex:none}.news-grid.n2{grid-template-columns:1fr}}

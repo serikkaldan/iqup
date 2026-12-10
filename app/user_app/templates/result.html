@@ -19,6 +19,22 @@
     </div>
   </div>
 </section>
+{% if fresh %}
+<div class="finale" id="finale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle"
+     data-score="{{ game.score }}" data-max="{{ game.max_score }}" data-pct="{{ pct }}"
+     data-delta="{{ game.rating_delta }}" data-levelup="{{ 1 if level.number > before.number else 0 }}">
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="finale-box">
+    <p class="f-cap" id="finaleTitle">Ойын аяқталды</p>
+    <div class="f-ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><circle class="prog" cx="100" cy="100" r="88"/></svg>
+      <div class="f-score"><b id="fScore">0</b><span>/ {{ game.max_score }} ұпай</span></div></div>
+    <p class="f-line">{{ game.correct_count }} / {{ game.total_count }} дұрыс жауап</p>
+    <p class="f-delta {{ 'up' if game.rating_delta >= 0 else 'down' }}">Рейтинг: {{ '+' if game.rating_delta >= 0 }}{{ game.rating_delta }}</p>
+    {% if level.number > before.number %}<p class="f-level">Жаңа деңгей: {{ level.name }}</p>{% endif %}
+    <button class="btn btn-yellow btn-lg" type="button" id="finaleClose">Толық нәтижені көру</button>
+  </div>
+</div>
+{% endif %}
 <div class="container page-body">
   {% for stage_no, items in grouped.items() %}
   {% set st = stages[stage_no] %}
@@ -53,3 +69,4 @@
   {% endfor %}
 </div>
 {% endblock %}
+{% block scripts %}{% if fresh %}<script src="{{ url_for('static', filename='js/result.js') }}" defer></script>{% endif %}{% endblock %}

@@ -1,130 +1,125 @@
 {% extends "base.html" %}
 {% from "_uni.html" import uni_logo %}
+{% from "_news.html" import news_card %}
 {% block content %}
-<section class="hero">
+<section class="home-hero">
   <video class="hero-video" autoplay muted loop playsinline preload="auto"
          poster="{{ url_for('static', filename='media/promo-poster.jpg') }}" aria-hidden="true">
     <source src="{{ url_for('static', filename='media/promo.mp4') }}" type="video/mp4">
   </video>
-  <div class="dots" aria-hidden="true"></div>
-
   <div class="container">
-    <img class="hero-logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="380" height="202">
-    <h1>Интеллектуалды сайыс — <em>енді онлайн</em></h1>
-    <p class="lead">5 кезең, таймер, бәс тігу және апелляция. Ойнаңыз, деңгейіңізді көтеріңіз және университетіңізді рейтингтің шыңына шығарыңыз.</p>
-    <div class="cta">
-      {% if current_user %}
-        <a class="btn btn-yellow btn-lg" href="{{ url_for('play') }}">Ойынды бастау</a>
-        <a class="btn btn-white-outline btn-lg" href="{{ url_for('profile') }}">Менің деңгейім</a>
-      {% else %}
-        <a class="btn btn-yellow btn-lg" href="{{ url_for('register') }}">Тіркеліп, ойнау</a>
-        <a class="btn btn-white-outline btn-lg" href="{{ url_for('rules') }}">Ережелермен танысу</a>
-      {% endif %}
+    <div>
+      <img class="hero-logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="250" height="133">
+      <h1>Ойла. Жауап бер. Университетіңді көтер.</h1>
+      <p class="lead">Студенттерге арналған интеллектуалды сайыс. Бес кезеңнен өтіп, деңгейіңді көтер және университетіңе рейтинг ұпайын әкел.</p>
+      <div class="cta">
+        {% if current_user %}
+          <a class="btn btn-yellow btn-lg" href="{{ url_for('play') }}">Ойынды бастау</a>
+          <a class="btn btn-white-outline btn-lg" href="{{ url_for('profile') }}">Менің деңгейім</a>
+        {% else %}
+          <a class="btn btn-yellow btn-lg" href="{{ url_for('register') }}">Тіркеліп, ойнау</a>
+          <a class="btn btn-white-outline btn-lg" href="{{ url_for('rules') }}">Ережелер</a>
+        {% endif %}
+      </div>
+      <div class="hero-facts">
+        <div><b>{{ stats.users }}</b>қатысушы</div>
+        <div><b>{{ stats.games }}</b>ойын ойналды</div>
+        <div><b>{{ stats.questions }}</b>сұрақ</div>
+      </div>
     </div>
-    <div class="hero-badges">
-      <span><b>30 с</b> тест сұрағы</span>
-      <span><b>60 с</b> ашық сұрақ</span>
-      <span><b>90 с</b> соңғы кезең</span>
-      <span><b>7</b> университет</span>
+
+    <div class="demo-q" id="demoQ" aria-label="Сынап көру сұрағы">
+      <div class="dq-top">
+        <span class="dq-stage">Сынап көр: 1-кезең, Жеңіл</span>
+        <div class="dq-timer" aria-hidden="true">
+          <svg viewBox="0 0 54 54"><circle class="track" cx="27" cy="27" r="22"/><circle class="prog" cx="27" cy="27" r="22"/></svg>
+          <span>30</span>
+        </div>
+      </div>
+      <p class="dq-text">Қазақстан аумағындағы ең биік шың қалай аталады?</p>
+      <div class="dq-opts">
+        <button class="dq-opt" type="button"><span class="k">A</span>Белуха</button>
+        <button class="dq-opt" type="button" data-right="1"><span class="k">B</span>Хан Тәңірі</button>
+        <button class="dq-opt" type="button"><span class="k">C</span>Талғар шыңы</button>
+      </div>
+      <p class="dq-foot" id="dqFoot">Жауапты таңда</p>
     </div>
   </div>
 </section>
 
-<div class="container">
-  <div class="stats">
-    <div class="stat"><b>{{ stats.users }}</b><span>қатысушы</span></div>
-    <div class="stat"><b>{{ stats.games }}</b><span>ойналған ойын</span></div>
-    <div class="stat"><b>{{ stats.questions }}</b><span>сұрақ базада</span></div>
-    <div class="stat"><b>{{ stats.universities }}</b><span>университет</span></div>
-  </div>
-</div>
-<div class="uni-strip mt-3">
+<div class="unis-band">
   <div class="container">
-    <span class="label">Қатысушы университеттер</span>
-    {% for u in unis %}<a href="{{ url_for('university_page', code=u.code) }}">{{ uni_logo(u, 'sm') }}<span>{{ u.short_name }}</span></a>{% endfor %}
+    <p>Сайысқа {{ unis|length }} университет қатысады</p>
+    <div class="row">
+      {% for u in unis %}<a href="{{ url_for('university_page', code=u.code) }}">{{ uni_logo(u, 'sm') }}<span>{{ u.short_name }}</span></a>{% endfor %}
+    </div>
   </div>
 </div>
 
-<section class="section">
+<section class="sec">
   <div class="container">
-    <div class="section-head">
-      <div><span class="eyebrow">Quiz туралы</span><h2 class="mt-1">5 кезең — 5 түрлі сынақ</h2></div>
-      <p class="muted">Оффлайн сайыстың форматы толық сақталған: жеңіл тесттен бастап бәс тігілетін «Рас» кезеңіне дейін.</p>
-    </div>
-    <div class="grid grid-5">
+    <div class="sec-head"><h2>Үш қадам</h2><p>Сайтты барлығы тегін әрі шектеусіз қолданады.</p></div>
+    <ol class="how">
+      <li><h3>Тіркел</h3><p>Университетіңнің командасына қосыл. Әкімші растағаннан кейін ұпайларың команда рейтингіне қосылады.</p></li>
+      <li><h3>Ойна</h3><p>Деңгейді таңда да, бес кезеңнен өт. Әр кезеңнен кейін дұрыс жауаптарды көресің.</p></li>
+      <li><h3>Көтеріл</h3><p>Жақсы нәтиже деңгейіңді көтереді, ал университетің рейтингте жоғарылайды.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec-white">
+  <div class="container">
+    <div class="sec-head"><h2>Бес кезең</h2><p>Жеңіл тесттен басталып, сенімді жауапқа бәс тігетін «Рас» кезеңімен аяқталады.</p></div>
+    <div class="stage-road">
       {% for s in stages %}
-      <article class="stage-card {{ 'final' if s.kind == 'final' }}">
-        <div class="stage-num">{{ s.stage }}</div>
+      <div class="stage-stop {{ 'final' if s.kind == 'final' }}">
+        <div class="dot">{{ s.stage }}</div>
         <h3>{{ s.name }}</h3>
         <p>{{ s.tagline }}</p>
-        <div class="stage-meta">
-          <span class="chip">{{ s.question_count }} сұрақ</span>
-          <span class="chip">{{ s.time_limit }} с</span>
-        </div>
-      </article>
+        <div class="meta">{{ s.question_count }} сұрақ, {{ s.time_limit }} секунд</div>
+      </div>
       {% endfor %}
     </div>
   </div>
 </section>
 
-
-
-<section class="section bg-white">
+<section class="sec">
   <div class="container">
-    <div class="section-head">
-      <div><span class="eyebrow">Университеттер рейтингі</span><h2 class="mt-1">Кім алда?</h2></div>
-      <a class="btn btn-outline" href="{{ url_for('rating') }}">Толық рейтинг →</a>
-    </div>
+    <div class="sec-head"><h2>Кім алда?</h2><a class="btn btn-outline" href="{{ url_for('rating') }}">Толық рейтинг</a></div>
     {% if top and top[0].rating_points > 0 %}
-    <div class="podium">
+    <div class="podium-v3">
       {% for u in top %}
-      <a class="podium-item {{ 'p1' if loop.index == 1 }}" href="{{ url_for('university_page', code=u.code) }}">
-        <span class="place">{{ loop.index }}</span>
+      <a class="pod p{{ loop.index }} {{ 'first' if loop.index == 1 }}" href="{{ url_for('university_page', code=u.code) }}">
         {{ uni_logo(u, 'lg') }}
-        <div class="name">{{ u.short_name }}</div>
-        <b>{{ u.rating_points }}</b>
-        <span class="muted small">рейтинг ұпайы · {{ u.students }} студент</span>
+        <div class="pl">{{ loop.index }}-орын</div>
+        <div class="nm">{{ u.short_name }}</div>
+        <div class="pts">{{ u.rating_points }}</div>
+        <div class="sub">рейтинг ұпайы, {{ u.students }} студент</div>
       </a>
       {% endfor %}
     </div>
     {% else %}
-    <div class="empty">Рейтинг әлі қалыптасқан жоқ. Тіркеліп, университетіңізді таңдаңыз — алғашқы ұпайларды сіз әкелесіз!</div>
+    <div class="empty">Рейтинг әлі қалыптасқан жоқ. Университетіңнің командасына қосылып, алғашқы ұпайды өзің әкел.</div>
     {% endif %}
   </div>
 </section>
 
-<section class="section">
-  <div class="container split">
-    <div>
-      <span class="eyebrow">Қалай ойнаймыз</span>
-      <h2 class="mt-1">Тіркел. Ойна. Деңгейіңді көтер.</h2>
-      <div class="steps mt-3">
-        <div class="card-flat"><h3>Тіркелу</h3><p class="muted mb-0">Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз, әкімші растағаннан кейін ұпайыңыз сол университетке қосылады.</p></div>
-        <div class="card-flat"><h3>Ойын</h3><p class="muted mb-0">Деңгейді таңдап, 5 кезеңнен өтесіз. Әр сұрақтың өз таймері бар, уақыт біткенде жауап автоматты түрде жіберіледі.</p></div>
-        <div class="card-flat"><h3>Деңгей мен апелляция</h3><p class="muted mb-0">Жақсы нәтиже деңгейді көтереді, әлсізі — түсіреді. Жауапқа келіспесеңіз, 7 күн ішінде апелляция бересіз.</p></div>
-      </div>
-    </div>
-    <div class="gallery gallery-2">
-      <figure class="g-wide g-tall"><img src="{{ url_for('static', filename='img/gallery/iqup-1.jpg') }}" alt="IQUP сайысының қатысушылары жүлделерімен" loading="lazy"></figure>
-      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-4.jpg') }}" alt="Жауапты күтіп толқып отырған команда" loading="lazy"></figure>
-      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-6.jpg') }}" alt="Жеңімпаздар кубокпен" loading="lazy"></figure>
-    </div>
+<section class="sec sec-white">
+  <div class="container">
+    <div class="sec-head"><h2>Сайыс жаңалықтары</h2><a class="btn btn-outline" href="{{ url_for('events') }}">Барлық жаңалықтар</a></div>
+    {% if news %}
+    <div class="news-grid n{{ news|length }}">{% for n in news %}{{ news_card(n) }}{% endfor %}</div>
+    {% else %}
+    <div class="empty">Оффлайн сайыстардан жаңалықтар жақында жарияланады.</div>
+    {% endif %}
   </div>
 </section>
 
-<section class="section bg-blue">
-
+<section class="cta-band">
   <div class="container">
-    <div class="section-head">
-      <div><span class="eyebrow">Сайыс сәттері</span><h2 class="mt-1">Оффлайн атмосфера</h2></div>
-      <a class="btn btn-yellow" href="{{ url_for('events') }}">Сайыстар каталогы</a>
-    </div>
-    <div class="gallery">
-      <figure class="g-wide g-tall"><img src="{{ url_for('static', filename='img/gallery/iqup-2.jpg') }}" alt="Сайыс залы, домбырашылар ансамблі" loading="lazy"></figure>
-      <figure class="g-wide"><img src="{{ url_for('static', filename='img/gallery/iqup-3.jpg') }}" alt="Жауапты талқылап отырған команда" loading="lazy"></figure>
-      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-5.jpg') }}" alt="Дұрыс жауапқа қуанған қатысушылар" loading="lazy"></figure>
-      <figure><img src="{{ url_for('static', filename='img/gallery/iqup-7.jpg') }}" alt="Сұрақты мұқият тыңдап отырған студенттер" loading="lazy"></figure>
-    </div>
+    <h2>Келесі сұрақ сені күтіп тұр</h2>
+    <a class="btn btn-blue" href="{{ url_for('play') if current_user else url_for('register') }}">{{ 'Ойнау' if current_user else 'Тіркеліп, ойнау' }}</a>
   </div>
 </section>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}
