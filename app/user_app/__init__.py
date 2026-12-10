@@ -131,7 +131,7 @@ def create_app():
     @app.get("/university/<code>")
     def university_page(code):
         ranking = db.query(
-            """SELECT r.*, un.logo_url, un.description, un.founded, un.website, un.city, un.is_active
+            """SELECT r.*, un.logo_url, un.logo_wide_url, un.description, un.founded, un.website, un.city, un.is_active
                FROM university_ranking r JOIN universities un ON un.id = r.id
                ORDER BY r.rating_points DESC, r.avg_rating DESC, r.sort_order""", read=True)
         uni = next((u for u in ranking if u["code"] == code), None)

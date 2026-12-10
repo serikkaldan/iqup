@@ -33,6 +33,15 @@ UPDATE universities SET website = 'https://aiu.kz',
   description = 'Астана халықаралық университеті — халықаралық қатынастар, құқық, педагогика, экономика және IT бағыттары бар көпсалалы университет.'
   WHERE code = 'aiu' AND description IS NULL;
 
+-- Ресми логотиптер мен атаулар
+UPDATE universities u SET logo_url = '/static/img/uni/' || u.code || '.png',
+       logo_wide_url = '/static/img/uni/' || u.code || '-full.png'
+ WHERE u.code IN ('enu','mnu','kazatu','tau','aitu','amu','aiu') AND u.logo_url IS NULL;
+UPDATE universities SET full_name = 'Төрегелді Шарманов атындағы Ұлттық медицина университеті'
+ WHERE code = 'amu' AND full_name = 'Астана медицина университеті';
+UPDATE universities SET description = 'Төрегелді Шарманов атындағы Ұлттық медицина университеті (бұрынғы Астана медицина университеті) — дәрігерлер, фармацевтер және қоғамдық денсаулық сақтау мамандарын даярлайтын медициналық университет.'
+ WHERE code = 'amu' AND description LIKE 'Астана медицина университеті —%';
+
 -- Кезеңдер
 INSERT INTO stages (stage, name, tagline, rules, kind, question_count, time_limit) VALUES (1, 'Жеңіл', '3 жауап нұсқасынан тұратын тест сұрақтары', 'Әр сұраққа 3 жауап нұсқасы беріледі. Дұрыс жауап — 1 ұпай.', 'test', 6, 30);
 INSERT INTO stages (stage, name, tagline, rules, kind, question_count, time_limit) VALUES (2, 'Аралас', 'Аралас тақырыптағы сұрақтар, бірақ жауаптар бір тақырып аясында', 'Сұрақтар әр саладан, бірақ барлық жауап бір тақырыпқа бағынады. Жауапты өзіңіз жазасыз. Дұрыс жауап — 1 ұпай.', 'open', 4, 60);

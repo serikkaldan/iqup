@@ -180,6 +180,7 @@ docker compose logs nginx --since=2m | Select-String "status=429"
 Ойын музыкасы — Pixabay Content License бойынша тегін қолдануға рұқсат етілген тректер
 (sonican, kulakovka, backgroundmusicmaster, maksymmalko, lnplusmusic, music_for_videos, vadim_makes_sound).
 Қаріптер: Onest және Montserrat Alternates (SIL Open Font License 1.1).
+Университет логотиптері (`static/img/uni/`) — тиісті университеттердің ресми белгілері, тек сайыс қатысушысын көрсету үшін қолданылады.
 
 ## Жоба құрылымы
 

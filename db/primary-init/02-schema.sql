@@ -15,7 +15,8 @@ CREATE TABLE universities (
     description TEXT,
     founded     SMALLINT     CHECK (founded BETWEEN 1800 AND 2100),
     website     VARCHAR(200),
-    logo_url    VARCHAR(300)
+    logo_url    VARCHAR(300),
+    logo_wide_url VARCHAR(300)
 );
 
 -- ---------- Пайдаланушылар (қатысушылар + әкімшілер) ----------
@@ -58,7 +59,7 @@ CREATE TABLE schema_migrations (
     id          VARCHAR(80) PRIMARY KEY,
     applied_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-INSERT INTO schema_migrations (id) VALUES ('001_security'), ('002_site_settings'), ('003_university_profile'), ('004_news'), ('005_official_names');
+INSERT INTO schema_migrations (id) VALUES ('001_security'), ('002_site_settings'), ('003_university_profile'), ('004_news'), ('005_official_names'), ('006_logos');
 
 -- ---------- Университетке қосылу өтінімдері (админ растайды) ----------
 CREATE TABLE university_requests (

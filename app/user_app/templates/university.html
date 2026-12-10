@@ -6,7 +6,7 @@
   <div class="container">
     <a class="back-link" href="{{ url_for('rating') }}">← Рейтингке оралу</a>
     <div class="uni-head">
-      {{ uni_logo(uni, 'xl') }}
+      {% if uni.logo_wide_url %}<div class="uni-wide"><img src="{{ uni.logo_wide_url }}" alt="{{ uni.full_name }} логотипі"></div>{% else %}{{ uni_logo(uni, 'xl') }}{% endif %}
       <div>
         <span class="eyebrow">Рейтингте {{ position }}-орын · {{ total }} университеттің ішінде</span>
         <h1>{{ uni.short_name }}</h1>

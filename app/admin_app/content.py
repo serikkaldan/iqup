@@ -539,9 +539,9 @@ def register(app, admin_required, current_admin, csv_response, media_dir):
             flash(str(exc), "danger")
             return redirect(url_for("university_detail", code=code))
         if f.get("logo_remove") == "1":
-            db.query("UPDATE universities SET logo_url = NULL WHERE id = %s", (uni["id"],))
-        elif logo:
-            db.query("UPDATE universities SET logo_url = %s WHERE id = %s", (logo, uni["id"]))
+            db.query("UPDATE universities SET logo_url = NULL, logo_wide_url = NULL WHERE id = %s", (uni["id"],))
+        elif logo:  # жаңа логотип барлық жерде қолданылады
+            db.query("UPDATE universities SET logo_url = %s, logo_wide_url = NULL WHERE id = %s", (logo, uni["id"]))
         db.query("UPDATE universities SET description = %s, founded = %s, website = %s WHERE id = %s",
                  (f.get("description", "").strip()[:2000] or None, founded, website, uni["id"]))
         flash("Университет беті жаңартылды.", "success")
