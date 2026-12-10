@@ -4,7 +4,7 @@
 {% block content %}
 <div class="auth-wrap">
   <aside class="auth-side">
-    <div class="hero-rosette" aria-hidden="true"></div>
+
     <img class="logo" src="{{ url_for('static', filename='img/logo-white.png') }}" alt="IQUP" width="240" height="128">
     <blockquote>Сайтты барлығы шектеусіз қолданады. Университетіңізді таңдасаңыз — ұпайыңыз оның рейтингіне қосылады.</blockquote>
     <ul>
@@ -20,6 +20,7 @@
       <p class="muted">Аккаунтыңыз бар ма? <a href="{{ url_for('login') }}">Кіріңіз</a></p>
       <form class="form mt-3" method="post" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="hp" aria-hidden="true"><label for="website">Сайт</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field">
           <label for="full_name">Аты-жөні <span class="req">*</span></label>
           <input class="input" id="full_name" name="full_name" autocomplete="name" required maxlength="120" value="{{ form.full_name or '' }}">
@@ -44,7 +45,7 @@
           <select class="input" id="university_id" name="university_id">
             <option value="">— Кейін таңдаймын —</option>
             {% for u in universities %}
-            <option value="{{ u.id }}" {{ 'selected' if form.university_id == u.id|string }}>{{ u.short_name }} — {{ u.full_name }}</option>
+            <option value="{{ u.id }}" {{ 'selected' if form.university_id == u.id|string or (not form and request.args.get('uni') == u.code) }}>{{ u.short_name }} — {{ u.full_name }}</option>
             {% endfor %}
           </select>
           <span class="hint">Өтінімді әкімші растайды.</span>

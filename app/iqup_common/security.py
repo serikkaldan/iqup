@@ -11,7 +11,7 @@ from flask import abort, request, session
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,120}\.[^@\s]{2,24}$")
 
 
-def configure_app(app, *, cookie_name, secret_env):
+def configure_app(app, *, cookie_name, secret_env, samesite="Lax", lifetime=timedelta(days=14)):
     secret = os.getenv(secret_env) or os.getenv("SECRET_KEY")
     if not secret:
         secret = secrets.token_hex(32)
@@ -20,9 +20,9 @@ def configure_app(app, *, cookie_name, secret_env):
         SECRET_KEY=secret,
         SESSION_COOKIE_NAME=cookie_name,
         SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SAMESITE=samesite,
         SESSION_COOKIE_SECURE=os.getenv("COOKIE_SECURE", "1") == "1",
-        PERMANENT_SESSION_LIFETIME=timedelta(days=14),
+        PERMANENT_SESSION_LIFETIME=lifetime,
         MAX_CONTENT_LENGTH=16 * 1024 * 1024,
         JSON_AS_ASCII=False,
     )

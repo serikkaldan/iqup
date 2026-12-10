@@ -8,9 +8,11 @@ from functools import wraps
 from flask import (Flask, Response, abort, flash, g, redirect, render_template,
                    request, send_from_directory, session, url_for)
 from psycopg2 import sql
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.security import generate_password_hash
 
-from iqup_common import db
+from datetime import timedelta
+
+from iqup_common import db, migrate, throttle
 from iqup_common.security import EMAIL_RE, configure_app, safe_next
 from iqup_common.web import register_common
 from user_app.game import recalc_after_appeal
@@ -52,8 +54,11 @@ def csv_response(filename, header, rows):
 def create_app():
     app = Flask(__name__, static_folder=STATIC_DIR, static_url_path="/static",
                 template_folder=str(BASE / "templates"))
-    configure_app(app, cookie_name="iqup_admin_session", secret_env="ADMIN_SECRET_KEY")
+    # әкімші cookie: SameSite=Strict және 8 сағаттық сессия
+    configure_app(app, cookie_name="iqup_admin_session", secret_env="ADMIN_SECRET_KEY",
+                  samesite="Strict", lifetime=timedelta(hours=8))
     register_common(app)
+    migrate.run(db.PRIMARY_DB_URL)
     pathlib.Path(MEDIA_DIR).mkdir(parents=True, exist_ok=True)
 
     def current_admin():
@@ -62,10 +67,11 @@ def create_app():
             uid = session.get("admin_id")
             if uid:
                 # рөл әр сұраныста primary серверде қайта тексеріледі
-                g.admin = db.query("SELECT id, email, full_name FROM users WHERE id = %s AND role = 'admin' AND NOT is_blocked",
-                                   (uid,), one=True)
-                if g.admin is None:
+                g.admin = db.query("SELECT id, email, full_name, password_hash FROM users "
+                                   "WHERE id = %s AND role = 'admin' AND NOT is_blocked", (uid,), one=True)
+                if g.admin is None or session.get("fp") != throttle.session_fingerprint(g.admin["password_hash"]):
                     session.clear()
+                    g.admin = None
         return g.admin
 
     def admin_required(view):
@@ -100,14 +106,23 @@ def create_app():
         if current_admin():
             return redirect(url_for("dashboard"))
         if request.method == "POST":
-            email = request.form.get("email", "").strip().lower()
+            email = request.form.get("email", "").strip().lower()[:160]
+            if throttle.is_blocked("admin", email):
+                flash("Қате әрекеттер тым көп. 15 минуттан кейін қайталаңыз.", "danger")
+                return render_template("login.html"), 429
             user = db.query("SELECT id, password_hash, role, is_blocked FROM users WHERE email = %s", (email,), one=True)
-            if user and user["role"] == "admin" and not user["is_blocked"] and \
-                    check_password_hash(user["password_hash"], request.form.get("password", "")):
+            ok = throttle.verify_password(user["password_hash"] if user else None, request.form.get("password", ""))
+            if ok and user["role"] == "admin" and not user["is_blocked"]:
+                throttle.record("admin", email, True)
                 session.clear()
                 session["admin_id"] = user["id"]
+                session["fp"] = throttle.session_fingerprint(user["password_hash"])
+                session.permanent = True
                 db.query("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
+                app.logger.warning("Әкімші кірді: %s, IP %s", email, throttle.client_ip())
                 return redirect(safe_next(request.args.get("next"), url_for("dashboard")))
+            throttle.record("admin", email, False)
+            app.logger.warning("Әкімші кіруі сәтсіз: %s, IP %s", email, throttle.client_ip())
             flash("Email немесе құпиясөз қате, не әкімші құқығы жоқ.", "danger")
         return render_template("login.html")
 

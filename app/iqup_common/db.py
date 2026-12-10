@@ -122,3 +122,11 @@ def health_payload():
         out["standby_recovery"] = None
         out["standby_error"] = "unavailable"
     return out
+
+
+def get_settings():
+    """site_settings кестесінен баптаулар (кесте әлі жоқ болса — бос сөздік)."""
+    try:
+        return {r["key"]: r["value"] for r in query("SELECT key, value FROM site_settings")}
+    except psycopg2.Error:
+        return {}
